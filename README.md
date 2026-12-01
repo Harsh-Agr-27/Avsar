@@ -128,6 +128,49 @@ Or, to run the services exactly as Vercel does (routing included):
 vercel dev                        # or: vercel dev --local
 ```
 
+## Managing the catalogue (admin)
+
+The Django admin lives at `/admin/` and is restyled to match the public site.
+Each catalogue type has its own section, so schemes, scholarships and
+internships are never mixed together:
+
+| Section | What it edits |
+| --- | --- |
+| Government schemes | `scheme` opportunities |
+| Scholarships | `scholarship` opportunities |
+| Internships | `internship` opportunities |
+| Scholarship profiles | the optional profile students fill in |
+| Users / Groups | staff accounts and permissions |
+
+Sign in with a superuser account (`python Avsar/manage.py createsuperuser`, run
+locally after `vercel env pull .env.local --environment=production` so it writes
+to the deployed database), then use **Add** inside a section.
+
+What the admin does for you:
+
+- **IDs are generated automatically** — `schm-07`, `sch-11`, `int-15` — following
+  the prefix already used by the fixture. The ID is read-only.
+- **A record cannot be filed under the wrong type**: the section sets
+  `opportunity_type` on save, so what you add under "Internships" is always an
+  internship.
+- **Duplicate** (list action) clones selected records with a fresh ID and
+  "(copy)" appended to the title, which is quicker than re-entering a scheme
+  every year.
+- **View on site** opens the public detail page from the change form.
+- **Eligibility details, documents and skills** are stored as JSON lists; the
+  form validates them so a malformed value cannot break eligibility matching or
+  an opportunity page.
+- **Permissions**: only users with *Staff status* can open the admin. Give
+  editors Staff status plus the catalogue permissions; keep superuser for
+  yourself.
+- The theme is `Avsar/static/pages/admin.css` plus
+  `Avsar/templates/admin/base_site.html`, and reuses the palette from
+  `Avsar/static/pages/base.css`.
+
+Deliberately not built yet — ask if you want any of these: a publish/unpublish
+flag for expired opportunities, CSV import/export, image uploads (needs object
+storage), and a dashboard with deadline alerts.
+
 ## How the deployment is wired
 
 The project is one Django app, so it deploys as a **single Vercel Service**
@@ -147,6 +190,8 @@ are needed.
 | Entrypoint | `Avsar/Avsar/wsgi.py` (detected via `Avsar/manage.py`) |
 | Startup migrations + catalogue seed | `Avsar/Avsar/bootstrap.py`, `Avsar/pages/migrations/0003_*` |
 | Static files (`/static/`) | `collectstatic` → Vercel CDN, enabled by `STATIC_ROOT` |
+| Admin sections and forms | `Avsar/pages/admin.py` + `Avsar/templates/admin/` |
+| Admin theme | `Avsar/static/pages/admin.css` |
 | Secrets and `.sqlite3` files | [`.vercelignore`](.vercelignore) |
 
 Four rules keep the build working, and `VercelServicesConfigTests` enforces them:

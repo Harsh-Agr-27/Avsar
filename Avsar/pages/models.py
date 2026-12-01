@@ -2,7 +2,8 @@ from datetime import date
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.db import IntegrityError, models, transaction
+from django.urls import reverse
 
 
 class ScholarshipProfile(models.Model):
@@ -161,6 +162,14 @@ class Opportunity(models.Model):
     documents = models.TextField(blank=True, default='')
     official_link = models.CharField(max_length=500)
 
+    # Catalogue IDs follow the existing fixture (int-01, sch-07, schm-03) and
+    # are generated when an administrator adds a record through the admin.
+    ID_PREFIXES = {
+        OpportunityType.SCHEME: 'schm',
+        OpportunityType.SCHOLARSHIP: 'sch',
+        OpportunityType.INTERNSHIP: 'int',
+    }
+
     class Meta:
         managed = False
         db_table = 'avsar_opportunity'
@@ -168,3 +177,36 @@ class Opportunity(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse('pages:opportunity_detail', args=[self.pk])
+
+    def generate_id(self):
+        """Return the next free ID for this type, e.g. ``schm-07``."""
+        prefix = self.ID_PREFIXES.get(self.opportunity_type, 'opp')
+        existing_ids = Opportunity.objects.filter(
+            id__startswith=f'{prefix}-',
+        ).values_list('id', flat=True)
+        highest = 0
+        for existing_id in existing_ids:
+            suffix = existing_id[len(prefix) + 1:]
+            if suffix.isdigit():
+                highest = max(highest, int(suffix))
+        return f'{prefix}-{highest + 1:02d}'
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            return super().save(*args, **kwargs)
+
+        # The catalogue uses readable primary keys, so allocate one here. The
+        # retry loop covers two administrators (or requests) saving at once.
+        last_error = None
+        for _ in range(5):
+            self.id = self.generate_id()
+            try:
+                with transaction.atomic():
+                    return super().save(*args, **kwargs)
+            except IntegrityError as error:
+                last_error = error
+                self.id = ''
+        raise last_error

@@ -1,0 +1,601 @@
+/*
+ * Avsar theme for the Django admin.
+ *
+ * Django's admin is themed with CSS custom properties (see base.css). We keep
+ * its layout, accessibility and behaviour intact and only re-map the palette,
+ * typography and a few components to match the public site in base.css.
+ */
+
+html[data-theme="light"],
+:root {
+  --primary: #29245f;
+  --secondary: #17668c;
+  --accent: #c49335;
+  --primary-fg: #ffffff;
+
+  --body-fg: #25245d;
+  --body-bg: #ffffff;
+  --body-quiet-color: #657087;
+  --body-medium-color: #3d4964;
+  --body-loud-color: #1d194c;
+
+  --header-color: #ffffff;
+  --header-branding-color: #ffffff;
+  --header-bg: #29245f;
+  --header-link-color: #ffffff;
+
+  --breadcrumbs-fg: #d7e1ef;
+  --breadcrumbs-link-fg: #ffffff;
+  --breadcrumbs-bg: #17668c;
+
+  --link-fg: #17668c;
+  --link-hover-color: #29245f;
+  --link-selected-fg: #168b8c;
+
+  --hairline-color: #ece5d6;
+  --border-color: #d8dce5;
+
+  --error-fg: #a52c35;
+  --message-success-bg: #e8f6f0;
+  --message-warning-bg: #fdf4e2;
+  --message-error-bg: #fff5f5;
+
+  --darkened-bg: #fbf7eb;
+  --selected-bg: #eef3f7;
+  --selected-row: #f6f1e4;
+
+  --button-bg: #29245f;
+  --button-fg: #ffffff;
+  --button-hover-bg: #1d194c;
+  --default-button-bg: #17668c;
+  --default-button-hover-bg: #125779;
+  --close-button-bg: #657087;
+  --close-button-hover-bg: #4c5669;
+  --delete-button-bg: #a52c35;
+  --delete-button-hover-bg: #8b232c;
+  --object-tools-bg: #168b8c;
+  --object-tools-fg: #ffffff;
+  --object-tools-hover-bg: #127576;
+
+  --font-family-primary: "Segoe UI", Arial, sans-serif;
+  --font-family-monospace: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+body {
+  background: #fbf7eb;
+  color: var(--body-fg);
+  font-family: var(--font-family-primary);
+}
+
+/* Header ------------------------------------------------------------------ */
+
+#header {
+  min-height: 4.6rem;
+  padding: 0.85rem 2rem;
+  background:
+    radial-gradient(ellipse at 85% 120%, rgb(22 139 140 / 35%), transparent 26rem),
+    linear-gradient(115deg, #20245f 0%, #173b70 55%, #17668c 100%);
+}
+
+#branding {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+#site-name a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #ffffff;
+  font-size: 1.4rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+}
+
+#site-name a:focus-visible,
+#site-name a:hover {
+  color: #ffffff;
+}
+
+#site-name img {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.55rem;
+  background: #f7f0dd;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.admin-branding-tagline {
+  margin: 0;
+  color: rgb(255 255 255 / 72%);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+#user-tools {
+  color: rgb(255 255 255 / 82%);
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+}
+
+#user-tools a,
+#user-tools button {
+  border-bottom-color: rgb(255 255 255 / 45%);
+}
+
+#user-tools a:hover,
+#user-tools a:focus,
+#user-tools button:hover,
+#user-tools button:focus {
+  border-bottom-color: #e7bd65;
+  color: #ffffff;
+}
+
+/* The site is designed for a light background; keep the admin consistent. */
+.theme-toggle {
+  display: none !important;
+}
+
+/* Breadcrumbs and layout -------------------------------------------------- */
+
+div.breadcrumbs {
+  padding: 0.7rem 2rem;
+  border-bottom: 0;
+  background: #17668c;
+  color: var(--breadcrumbs-fg);
+  font-size: 0.82rem;
+}
+
+div.breadcrumbs a {
+  color: var(--breadcrumbs-link-fg);
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 45%);
+}
+
+#content {
+  padding: 1.75rem 2rem 2rem;
+}
+
+#content h1 {
+  color: var(--navy, #29245f);
+  font-size: 1.65rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+/* Sidebar ----------------------------------------------------------------- */
+
+#nav-sidebar {
+  border-right: 1px solid var(--hairline-color);
+  background: #ffffff;
+}
+
+#nav-sidebar .module caption,
+#nav-sidebar caption {
+  background: transparent;
+  color: #657087;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#nav-sidebar a {
+  color: #3d4964;
+}
+
+#nav-sidebar a:hover,
+#nav-sidebar a:focus-visible {
+  color: #168b8c;
+}
+
+#nav-sidebar .current-model a,
+#nav-sidebar .current-app a {
+  color: #168b8c;
+  font-weight: 700;
+}
+
+#nav-filter {
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+}
+
+#nav-filter:focus {
+  border-color: #168b8c;
+  box-shadow: 0 0 0 3px rgb(22 139 140 / 14%);
+  outline: none;
+}
+
+/* Modules, tables and forms ----------------------------------------------- */
+
+.module {
+  border: 1px solid var(--hairline-color);
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 0.75rem 2rem rgb(32 36 95 / 6%);
+  overflow: hidden;
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+  padding: 0.75rem 1rem;
+  background: linear-gradient(115deg, #29245f, #17668c);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.module h2 a,
+.module caption a {
+  color: #ffffff;
+}
+
+#result_list {
+  border: 1px solid var(--hairline-color);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+#result_list thead th {
+  background: #f4f6fa;
+  color: #3d4964;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#result_list thead th a {
+  color: #3d4964;
+}
+
+#result_list tbody tr:hover {
+  background: #f7f9fb;
+}
+
+#result_list tbody th,
+#result_list tbody td {
+  border-bottom: 1px solid var(--hairline-color);
+  color: #303b5a;
+}
+
+#result_list tbody a {
+  color: #17668c;
+  font-weight: 650;
+}
+
+.form-row {
+  border-bottom: 1px solid var(--hairline-color);
+  padding: 0.85rem 1rem;
+}
+
+.form-row label {
+  color: #303b5a;
+  font-weight: 650;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+textarea,
+select,
+.vTextField {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #202b58;
+  font-family: inherit;
+}
+
+textarea {
+  line-height: 1.55;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="url"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus,
+.vTextField:focus {
+  border-color: #168b8c;
+  box-shadow: 0 0 0 3px rgb(22 139 140 / 14%);
+  outline: none;
+}
+
+.help,
+p.help,
+form p.help,
+div.help,
+span.help {
+  color: #657087;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.readonly {
+  color: #3d4964;
+  font-weight: 650;
+}
+
+fieldset.collapse {
+  background: #ffffff;
+}
+
+/* Buttons ----------------------------------------------------------------- */
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+  min-height: 2.4rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 0.5rem;
+  font-family: inherit;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.button.default,
+input[type="submit"].default,
+.submit-row input.default {
+  background: linear-gradient(100deg, #29245f, #17668c);
+}
+
+.button.default:hover,
+input[type="submit"].default:hover,
+.submit-row input.default:hover {
+  background: linear-gradient(100deg, #1d194c, #125779);
+}
+
+.submit-row {
+  border: 1px solid var(--hairline-color);
+  border-radius: 0.75rem;
+  background: #fbf7eb;
+}
+
+.object-tools a,
+.object-tools a:link,
+.object-tools a:visited {
+  border-radius: 0.45rem;
+  background: var(--object-tools-bg);
+  font-weight: 650;
+}
+
+.object-tools a:hover,
+.object-tools a:focus {
+  background: var(--object-tools-hover-bg);
+}
+
+/* Filters, pagination and messages --------------------------------------- */
+
+#changelist-filter {
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 0.75rem 2rem rgb(32 36 95 / 6%);
+}
+
+#changelist-filter h2 {
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: linear-gradient(115deg, #29245f, #17668c);
+  color: #ffffff;
+}
+
+#changelist-filter h3 {
+  color: #3d4964;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+#changelist-filter li.selected a {
+  color: #168b8c;
+  font-weight: 700;
+}
+
+.paginator {
+  border: 1px solid var(--hairline-color);
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.paginator a:link,
+.paginator a:visited {
+  border-radius: 0.35rem;
+  background: #f4f6fa;
+  color: #17668c;
+}
+
+.paginator .this-page {
+  background: #29245f;
+  color: #ffffff;
+}
+
+.messagelist li {
+  border-radius: 0.5rem;
+  border: 1px solid var(--hairline-color);
+}
+
+.messagelist li.success {
+  background-color: var(--message-success-bg);
+}
+
+.errornote,
+ul.errorlist,
+.errorlist li {
+  border-radius: 0.5rem;
+}
+
+/* Login ------------------------------------------------------------------- */
+
+body.login {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgb(196 147 53 / 16%), transparent 32rem),
+    radial-gradient(ellipse at 88% 92%, rgb(22 139 140 / 14%), transparent 30rem),
+    #fbf7eb;
+}
+
+body.login #container {
+  margin: 4vh auto;
+  border: 1px solid rgb(32 36 95 / 8%);
+  border-radius: 1.25rem;
+  background: #ffffff;
+  box-shadow: 0 1.5rem 5rem rgb(32 36 95 / 14%);
+  overflow: hidden;
+}
+
+body.login #header {
+  min-height: 5.5rem;
+  padding: 1.25rem 1.75rem;
+}
+
+body.login #branding {
+  align-items: center;
+  text-align: center;
+}
+
+body.login #content {
+  padding: 2rem 1.75rem 1.5rem;
+}
+
+body.login #content-main {
+  width: min(100%, 26rem);
+  margin: 0 auto;
+}
+
+body.login .form-row {
+  padding: 0.65rem 0;
+  border-bottom: 0;
+}
+
+body.login .form-row label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #303b5a;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+body.login .form-row input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 0.55rem;
+}
+
+body.login .submit-row {
+  padding: 1.25rem 0 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.login .submit-row input {
+  width: 100%;
+  min-height: 3.1rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: linear-gradient(100deg, #29245f, #17668c);
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+body.login .submit-row input:hover {
+  background: linear-gradient(100deg, #171b4e, #125779);
+}
+
+body.login .errornote,
+body.login .errorlist {
+  border: 1px solid #f0c4c6;
+  background: #fff5f5;
+  color: #a52c35;
+}
+
+body.login #footer {
+  border-top: 1px solid var(--hairline-color);
+}
+
+/* Footer ------------------------------------------------------------------ */
+
+#footer {
+  padding: 0.5rem 2rem 1.5rem;
+  color: #657087;
+  font-size: 0.78rem;
+}
+
+.admin-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admin-footer-brand {
+  color: #29245f;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.admin-footer-link {
+  margin-left: auto;
+  color: #17668c;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.admin-footer-link:hover,
+.admin-footer-link:focus-visible {
+  color: #168b8c;
+  text-decoration: underline;
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+  #header {
+    padding: 0.85rem 1.15rem;
+  }
+
+  #content {
+    padding: 1.25rem 1rem 1.5rem;
+  }
+
+  div.breadcrumbs {
+    padding: 0.65rem 1rem;
+  }
+
+  .admin-footer-link {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  #site-name a {
+    font-size: 1.2rem;
+  }
+
+  #site-name img {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  #user-tools {
+    font-size: 0.72rem;
+  }
+}

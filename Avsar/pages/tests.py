@@ -402,3 +402,167 @@ class VercelServicesConfigTests(TestCase):
                     ImproperlyConfigured, MISSING_SECRET_KEY_MESSAGE
                 ):
                     require_secret_key()
+
+
+class AdminCatalogueTests(TestCase):
+    """The admin is the content-management surface for the catalogue."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin_user = get_user_model().objects.create_superuser(
+            username='admin@example.com',
+            email='admin@example.com',
+            password='A-Strong-Admin-Password-517!',
+        )
+        # The shipped catalogue arrives through a data migration; these tests
+        # build their own records so counts and IDs are predictable.
+        Opportunity.objects.all().delete()
+        cls.scheme = cls.create_opportunity('schm-01', 'scheme', 'Scheme Alpha')
+        cls.scholarship = cls.create_opportunity('sch-01', 'scholarship', 'Scholarship Beta')
+        cls.internship = cls.create_opportunity('int-01', 'internship', 'Internship Gamma')
+
+    @staticmethod
+    def create_opportunity(opportunity_id, opportunity_type, title):
+        return Opportunity.objects.create(
+            id=opportunity_id,
+            opportunity_type=opportunity_type,
+            title=title,
+            provider='Avsar Test Provider',
+            benefit='Financial support',
+            deadline='30 Nov 2026',
+            description=f'{title} description.',
+            official_link='https://example.com/opportunity',
+        )
+
+    def setUp(self):
+        self.client.force_login(self.admin_user)
+
+    def test_each_catalogue_type_has_its_own_section(self):
+        sections = (
+            ('admin:pages_scheme_changelist', self.scheme, self.scholarship, self.internship),
+            ('admin:pages_scholarship_changelist', self.scholarship, self.scheme, self.internship),
+            ('admin:pages_internship_changelist', self.internship, self.scheme, self.scholarship),
+        )
+
+        for route_name, own, *others in sections:
+            with self.subTest(section=route_name):
+                response = self.client.get(reverse(route_name))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, own.title)
+                for other in others:
+                    self.assertNotContains(response, other.title)
+
+    def test_admin_uses_the_site_theme_and_branding(self):
+        response = self.client.get(reverse('admin:index'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'pages/admin.css')
+        self.assertContains(response, 'Opportunity catalogue administration')
+        self.assertContains(response, 'Government schemes')
+
+        self.client.logout()
+        login_response = self.client.get(reverse('admin:login'))
+        self.assertEqual(login_response.status_code, 200)
+        self.assertContains(login_response, 'pages/admin.css')
+        self.assertContains(login_response, 'Avsar')
+
+    def test_adding_a_scheme_generates_an_id_and_sets_the_type(self):
+        response = self.client.post(reverse('admin:pages_scheme_add'), {
+            'title': 'New State Scheme',
+            'provider': 'State Government',
+            'benefit': '₹20,000 grant',
+            'deadline': '31 Dec 2026',
+            'description': 'A newly added scheme.',
+            'official_link': 'https://example.com/new-scheme',
+            'skills': '[]',
+            'eligibility': '["Open to all students"]',
+            'documents': '["Aadhaar card"]',
+            '_save': 'Save',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        created = Opportunity.objects.get(title='New State Scheme')
+        self.assertEqual(created.opportunity_type, 'scheme')
+        self.assertEqual(created.id, 'schm-02')
+
+    def test_invalid_json_in_a_list_field_is_rejected(self):
+        response = self.client.post(reverse('admin:pages_scheme_add'), {
+            'title': 'Broken Scheme',
+            'provider': 'State Government',
+            'benefit': 'Support',
+            'deadline': '31 Dec 2026',
+            'description': 'Invalid skills payload.',
+            'official_link': 'https://example.com/broken',
+            'skills': 'Excel, Communication',
+            'eligibility': '[]',
+            'documents': '[]',
+            '_save': 'Save',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'must be a JSON list')
+        self.assertFalse(Opportunity.objects.filter(title='Broken Scheme').exists())
+
+    def test_duplicate_action_copies_a_record_with_a_fresh_id(self):
+        response = self.client.post(reverse('admin:pages_scheme_changelist'), {
+            'action': 'duplicate_selected',
+            '_selected_action': [self.scheme.pk],
+        })
+
+        self.assertEqual(response.status_code, 302)
+        duplicate = Opportunity.objects.get(title='Scheme Alpha (copy)')
+        self.assertEqual(duplicate.opportunity_type, 'scheme')
+        self.assertEqual(duplicate.id, 'schm-02')
+
+    def test_change_form_shows_the_id_and_a_view_on_site_link(self):
+        response = self.client.get(
+            reverse('admin:pages_scheme_change', args=[self.scheme.pk]),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'schm-01')
+        # Django routes the "View on site" button through its own redirect view.
+        self.assertContains(response, 'class="viewsitelink"')
+        self.assertEqual(
+            self.scheme.get_absolute_url(),
+            reverse('pages:opportunity_detail', args=[self.scheme.pk]),
+        )
+
+    def test_scholarship_profiles_are_managed_in_the_admin(self):
+        user = get_user_model().objects.create_user(
+            username='profile@example.com',
+            email='profile@example.com',
+            password='A-Profile-Password-824!',
+        )
+        ScholarshipProfile.objects.create(user=user, education_level='UG')
+
+        response = self.client.get(reverse('admin:pages_scholarshipprofile_changelist'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'profile@example.com')
+
+    def test_non_staff_users_cannot_open_the_admin(self):
+        student = get_user_model().objects.create_user(
+            username='student@example.com',
+            email='student@example.com',
+            password='A-Student-Password-639!',
+        )
+        self.client.force_login(student)
+
+        response = self.client.get(reverse('admin:index'))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse('admin:login'), response['Location'])
+
+    def test_saving_without_an_id_allocates_the_next_one_per_type(self):
+        scholarship = Opportunity(
+            opportunity_type='scholarship',
+            title='Fresh Scholarship',
+            provider='Avsar Test Provider',
+            benefit='Support',
+            deadline='30 Nov 2026',
+            description='Generated ID test.',
+            official_link='https://example.com/fresh',
+        )
+        scholarship.save()
+
+        self.assertEqual(scholarship.id, 'sch-02')
