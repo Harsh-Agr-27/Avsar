@@ -43,8 +43,8 @@
             {% with opportunity=result.opportunity %}
               <article class="opportunity-card">
                 <a class="opportunity-image-wrap" href="{% url 'pages:opportunity_detail' opportunity.id %}" aria-label="View details for {{ opportunity.title }}">
-                  {% if opportunity.image %}
-                    <img class="opportunity-image" src="{{ opportunity.image }}" alt="" loading="lazy">
+                  {% if opportunity.display_image %}
+                    <img class="opportunity-image" src="{{ opportunity.display_image }}" alt="" loading="lazy">
                   {% else %}
                     <div class="opportunity-image-placeholder" aria-hidden="true">Avsar</div>
                   {% endif %}

@@ -96,6 +96,17 @@
   line-height: 1.75;
 }
 
+.opportunity-closed-notice {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ecd4a8;
+  border-radius: 0.55rem;
+  background: #fdf4e2;
+  color: #7a5312;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .opportunity-detail-section {
   margin-top: 2rem;
   padding-top: 1.5rem;

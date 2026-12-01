@@ -165,7 +165,8 @@ def opportunity_page(request, page_type):
     if page is None:
         raise Http404
 
-    opportunities = Opportunity.objects.all()
+    # The public site only lists published records whose deadline has not passed.
+    opportunities = Opportunity.objects.public()
     if page_type != 'all':
         opportunities = opportunities.filter(opportunity_type=page_type[:-1])
 
@@ -197,8 +198,14 @@ def opportunity_page(request, page_type):
 
 def opportunity_detail(request, opportunity_id):
     opportunity = get_object_or_404(Opportunity, pk=opportunity_id)
+    # Drafts and archived records stay private; staff can preview them so the
+    # admin's "View on site" button keeps working. Published records remain
+    # reachable after their deadline, with a closed notice, so bookmarks work.
+    if not request.user.is_staff and opportunity.status != Opportunity.Status.PUBLISHED:
+        raise Http404
     return render(request, 'pages/opportunity_detail.html', {
         'opportunity': opportunity,
+        'is_closed': opportunity.is_closed,
         'eligibility': _eligibility_for_request(request, opportunity),
         'eligibility_details': _parse_detail_list(opportunity.eligibility),
         'required_documents': _parse_detail_list(opportunity.documents),

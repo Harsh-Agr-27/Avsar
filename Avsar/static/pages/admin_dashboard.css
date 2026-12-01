@@ -1,0 +1,355 @@
+/* Admin dashboard: the landing page of /admin/.
+   Reuses the site palette from admin.css and keeps the same cream, navy and
+   teal look so the admin feels like Avsar rather than stock Django. */
+
+.avsar-dashboard #content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 1.5rem;
+  align-items: start;
+  padding-bottom: 2.5rem;
+}
+
+.avsar-dashboard #content-main,
+.avsar-dashboard #content-related {
+  width: auto;
+  float: none;
+}
+
+.avsar-dashboard #content-related {
+  margin: 0;
+}
+
+.dashboard-hero {
+  padding: 1.6rem 1.75rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #29245f, #17668c 60%, #168b8c);
+  color: #fbf7eb;
+  box-shadow: 0 18px 36px rgba(41, 36, 95, 0.16);
+}
+
+.dashboard-eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f2d79b;
+}
+
+.dashboard-hero h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  line-height: 1.15;
+  color: #fffdf6;
+}
+
+.dashboard-subtitle {
+  margin: 0.55rem 0 0;
+  max-width: 46ch;
+  font-size: 0.92rem;
+  color: rgba(251, 247, 235, 0.86);
+}
+
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.15rem;
+}
+
+.avsar-dashboard .dashboard-button,
+.avsar-dashboard .dashboard-button:visited {
+  display: inline-block;
+  margin: 0;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid rgba(251, 247, 235, 0.45);
+  border-radius: 999px;
+  background: rgba(251, 247, 235, 0.12);
+  color: #fbf7eb;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.avsar-dashboard .dashboard-button:hover,
+.avsar-dashboard .dashboard-button:focus-visible {
+  background: #fbf7eb;
+  color: #29245f;
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid #e4ddc9;
+  border-radius: 0.8rem;
+  background: #fffdf6;
+  box-shadow: 0 6px 14px rgba(41, 36, 95, 0.05);
+}
+
+.stat-card-live {
+  border-color: #b9e0d5;
+  background: #f2fbf7;
+}
+
+.stat-card-amber {
+  border-color: #ecd4a8;
+  background: #fdf6e7;
+}
+
+.stat-card-muted {
+  background: #f7f5ee;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #657087;
+}
+
+.stat-value {
+  font-size: 1.65rem;
+  line-height: 1.1;
+  color: #29245f;
+}
+
+.stat-hint {
+  font-size: 0.72rem;
+  color: #7b8494;
+}
+
+.dashboard-callout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1.05rem;
+  border: 1px solid #ecd4a8;
+  border-radius: 0.8rem;
+  background: #fdf6e7;
+  color: #6d4c10;
+}
+
+.dashboard-callout strong {
+  display: block;
+  color: #5a3e0b;
+}
+
+.dashboard-callout span {
+  font-size: 0.8rem;
+}
+
+.dashboard-callout a,
+.dashboard-callout a:visited {
+  color: #17668c;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dashboard-panel {
+  margin-bottom: 1.25rem;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid #e4ddc9;
+  border-radius: 0.9rem;
+  background: #fffdf6;
+  box-shadow: 0 8px 20px rgba(41, 36, 95, 0.05);
+}
+
+.dashboard-panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.dashboard-panel h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #29245f;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+
+.dashboard-panel-heading p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #7b8494;
+}
+
+.dashboard-table-wrap {
+  overflow-x: auto;
+}
+
+.dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+  padding: 0.6rem 0.55rem;
+  border-bottom: 1px solid #efe9d8;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.dashboard-table thead th {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #657087;
+  border-bottom: 1px solid #ddd5c0;
+}
+
+.dashboard-table tbody tr:last-child th,
+.dashboard-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dashboard-table tbody th {
+  font-weight: 600;
+  color: #29245f;
+}
+
+.dashboard-table tbody th a,
+.dashboard-table tbody th a:visited {
+  color: #17668c;
+  text-decoration: none;
+}
+
+.dashboard-table tbody th a:hover {
+  text-decoration: underline;
+}
+
+.dashboard-row-note {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: #8a92a1;
+}
+
+.dashboard-row-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.dashboard-row-actions a {
+  margin-left: 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #168b8c;
+  text-decoration: none;
+}
+
+.dashboard-row-actions a:hover {
+  text-decoration: underline;
+}
+
+.dashboard-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-links li {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #efe9d8;
+}
+
+.dashboard-links li:last-child {
+  border-bottom: 0;
+}
+
+.dashboard-links a {
+  color: #17668c;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dashboard-links span {
+  color: #7b8494;
+  font-size: 0.78rem;
+}
+
+.dashboard-activity {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-activity li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #efe9d8;
+  font-size: 0.8rem;
+}
+
+.dashboard-activity li:last-child {
+  border-bottom: 0;
+}
+
+.dashboard-activity-meta {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a92a1;
+}
+
+.dashboard-activity-text {
+  color: #3d4351;
+}
+
+.dashboard-activity-text a {
+  color: #17668c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dashboard-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #7b8494;
+}
+
+@media (max-width: 1024px) {
+  .avsar-dashboard #content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-hero {
+    padding: 1.25rem 1.15rem;
+  }
+
+  .dashboard-hero h1 {
+    font-size: 1.5rem;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

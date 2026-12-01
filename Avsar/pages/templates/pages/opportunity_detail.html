@@ -17,8 +17,8 @@
     <a class="opportunity-back-link" href="{% url 'pages:opportunities' %}">← Back to opportunities</a>
 
     <article class="opportunity-detail">
-      {% if opportunity.image %}
-        <img class="opportunity-detail-image" src="{{ opportunity.image }}" alt="" fetchpriority="high">
+      {% if opportunity.display_image %}
+        <img class="opportunity-detail-image" src="{{ opportunity.display_image }}" alt="" fetchpriority="high">
       {% endif %}
 
       <div class="opportunity-detail-content">
@@ -28,6 +28,12 @@
             <span class="opportunity-deadline">Last application date: {{ opportunity.deadline }}</span>
           {% endif %}
         </div>
+        {% if is_closed %}
+          <p class="opportunity-closed-notice" role="status">
+            Applications closed{% if opportunity.deadline %} on {{ opportunity.deadline }}{% endif %}.
+            The details below are kept for reference.
+          </p>
+        {% endif %}
         <h1>{{ opportunity.title }}</h1>
         <p class="opportunity-provider">{{ opportunity.provider }}</p>
         <p class="opportunity-detail-description">{{ opportunity.description }}</p>
@@ -37,7 +43,9 @@
 
         <section class="opportunity-detail-section" aria-labelledby="eligibility-title">
           <h2 id="eligibility-title">Eligibility</h2>
-          {% if eligibility.profile_ready %}
+          {% if is_closed %}
+            <p class="detail-not-listed">This opportunity is no longer accepting applications.</p>
+          {% elif eligibility.profile_ready %}
             {% if eligibility.eligible %}
               <p class="eligibility-status eligibility-status-eligible">You meet the listed eligibility criteria.</p>
             {% else %}
@@ -82,7 +90,7 @@
         </section>
 
         <p class="detail-disclaimer">Details and eligibility estimates are for guidance only. Confirm the latest requirements and application date with the official provider.</p>
-        {% if opportunity.official_link %}
+        {% if opportunity.official_link and not is_closed %}
           <a class="profile-prompt-link official-details-button" href="{{ opportunity.official_link }}" target="_blank" rel="noopener noreferrer">
             Visit official details <span aria-hidden="true">↗</span>
           </a>

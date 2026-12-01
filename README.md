@@ -92,7 +92,11 @@ idempotent. Set `AUTO_MIGRATE=false` in Vercel if you would rather migrations
 only ever run from CI.
 
 Schema changes are ordinary Django migrations — add new files under
-`Avsar/pages/migrations/`.
+`Avsar/pages/migrations/`. The catalogue table is *unmanaged*
+(`Opportunity.Meta.managed = False`), so `0005_status_deadline_and_image_uploads`
+adds its three columns explicitly with `ALTER TABLE ... ADD COLUMN`, skipping
+columns that already exist. It is safe to re-run and works on SQLite and
+Postgres.
 
 ## Local development
 
@@ -146,6 +150,49 @@ Sign in with a superuser account (`python Avsar/manage.py createsuperuser`, run
 locally after `vercel env pull .env.local --environment=production` so it writes
 to the deployed database), then use **Add** inside a section.
 
+The admin home page is a **dashboard**: totals for live, published, closing in
+30 days, drafts and archived records, a per-section table, recent activity and
+links to student profiles. It replaces Django's default app list.
+
+### Publishing states
+
+Every opportunity has a status:
+
+| Status | Public site |
+| --- | --- |
+| **Draft** | hidden — publish when the details are ready |
+| **Published** | listed while the deadline is open |
+| **Archived** | hidden, kept for reference and next year's copy |
+
+Change the status in the record, from the list filter, or with the **Publish**,
+**Move to draft** and **Archive** bulk actions. The list shows a coloured badge
+and flags published records whose deadline has passed.
+
+Published records are **hidden automatically once their closing date passes**.
+The detail page stays reachable (so shared links and bookmarks do not break),
+shows "Applications closed on <date>", and drops the official-details button.
+Drafts and archived records return 404 to visitors; staff can still preview
+them through **View on site**.
+
+The closing date comes from two fields kept in sync:
+
+- **Last application date (display text)** — what students read, e.g.
+  `15 Nov 2026`.
+- **Last application date** — the real date used for auto-hiding and sorting.
+
+Typing a recognisable date (`15 Nov 2026`, `15 November 2026`, `15/11/2026`,
+`2026-11-15`) into the text field fills the date automatically; saving a date
+fills in the text. Rolling deadlines (`Rolling Cycle`, `10th of Every Month`)
+stay without a date and are never hidden automatically.
+
+### Images
+
+Each record takes either an **image URL** or an **uploaded file**. The upload
+wins when both are set, and the list plus the change form show a preview.
+Uploads are validated by Pillow and limited to 4 MB (Vercel caps request bodies
+at about 4.5 MB). The listing card and detail hero use whichever image is
+available.
+
 What the admin does for you:
 
 - **IDs are generated automatically** — `schm-07`, `sch-11`, `int-15` — following
@@ -153,9 +200,9 @@ What the admin does for you:
 - **A record cannot be filed under the wrong type**: the section sets
   `opportunity_type` on save, so what you add under "Internships" is always an
   internship.
-- **Duplicate** (list action) clones selected records with a fresh ID and
-  "(copy)" appended to the title, which is quicker than re-entering a scheme
-  every year.
+- **Duplicate** (list action) clones selected records with a fresh ID, a
+  "(copy)" title and **draft** status, which is quicker than re-entering a
+  scheme every year.
 - **View on site** opens the public detail page from the change form.
 - **Eligibility details, documents and skills** are stored as JSON lists; the
   form validates them so a malformed value cannot break eligibility matching or
@@ -163,13 +210,34 @@ What the admin does for you:
 - **Permissions**: only users with *Staff status* can open the admin. Give
   editors Staff status plus the catalogue permissions; keep superuser for
   yourself.
-- The theme is `Avsar/static/pages/admin.css` plus
-  `Avsar/templates/admin/base_site.html`, and reuses the palette from
+- The theme is `Avsar/static/pages/admin.css`,
+  `Avsar/static/pages/admin_dashboard.css`,
+  `Avsar/templates/admin/base_site.html` and
+  `Avsar/templates/admin/avsar_index.html`, reusing the palette from
   `Avsar/static/pages/base.css`.
 
-Deliberately not built yet — ask if you want any of these: a publish/unpublish
-flag for expired opportunities, CSV import/export, image uploads (needs object
-storage), and a dashboard with deadline alerts.
+Deliberately not built yet — ask if you want any of these: CSV import/export,
+scheduled publishing at a future time, and image cropping/alt text.
+
+### Where uploaded images live
+
+Locally, uploads go to `Avsar/media/` and Django serves them while `DEBUG=True`.
+Vercel's filesystem is read-only, so production needs object storage. Set these
+in Vercel (and optionally locally):
+
+| Variable | Example | Notes |
+| --- | --- | --- |
+| `AWS_STORAGE_BUCKET_NAME` | `avsar-images` | turns object storage on |
+| `AWS_ACCESS_KEY_ID` | | R2/S3 token |
+| `AWS_SECRET_ACCESS_KEY` | | R2/S3 secret |
+| `AWS_S3_ENDPOINT_URL` | `https://<account-id>.r2.cloudflarestorage.com` | R2 endpoint; omit for AWS S3 |
+| `AWS_S3_REGION_NAME` | `auto` | R2 uses `auto` |
+| `MEDIA_URL` | `https://images.example.com/` | public bucket URL used in `<img>` tags |
+
+The bucket (or its custom domain / `r2.dev` URL) must be publicly readable, and
+`MEDIA_URL` must end with `/`. While `AWS_STORAGE_BUCKET_NAME` is empty the app
+uses the local filesystem; on Vercel the upload field refuses new files instead
+of silently losing them, and the image URL field keeps working.
 
 ## How the deployment is wired
 
@@ -253,3 +321,12 @@ never in middleware.
   database.
 - **Static assets look unstyled** — `STATIC_ROOT` must stay defined so Vercel
   runs `collectstatic`; re-run a deployment after changing CSS.
+- **Uploads rejected on Vercel** — object storage is not configured. Add
+  `AWS_STORAGE_BUCKET_NAME` and credentials (see
+  [Where uploaded images live](#where-uploaded-images-live)); until then use an
+  image URL.
+- **Uploaded images show a broken link** — `MEDIA_URL` must point at the public
+  bucket/CDN URL and end with `/`; the bucket itself must allow public reads.
+- **Catalogue looks smaller after deploying** — auto-hide is doing its job:
+  published records past their closing date are no longer listed. Extend the
+  date or archive them from the admin.

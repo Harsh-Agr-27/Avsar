@@ -1,9 +1,10 @@
-from datetime import date
+from datetime import date, datetime
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import IntegrityError, models, transaction
 from django.urls import reverse
+from django.utils import timezone
 
 
 class ScholarshipProfile(models.Model):
@@ -128,11 +129,27 @@ class ScholarshipProfile(models.Model):
         )
 
 
+class OpportunityQuerySet(models.QuerySet):
+    """Queries for the public site, which only shows live records."""
+
+    def public(self):
+        """Published records whose application window has not closed."""
+        today = timezone.localdate()
+        return self.filter(status=Opportunity.Status.PUBLISHED).filter(
+            models.Q(deadline_date__isnull=True) | models.Q(deadline_date__gte=today)
+        )
+
+
 class Opportunity(models.Model):
     class OpportunityType(models.TextChoices):
         SCHEME = 'scheme', 'Government scheme'
         SCHOLARSHIP = 'scholarship', 'Scholarship'
         INTERNSHIP = 'internship', 'Internship'
+
+    class Status(models.TextChoices):
+        DRAFT = 'draft', 'Draft'
+        PUBLISHED = 'published', 'Published'
+        ARCHIVED = 'archived', 'Archived'
 
     id = models.CharField(primary_key=True, max_length=32)
     opportunity_type = models.CharField(
@@ -140,11 +157,32 @@ class Opportunity(models.Model):
         max_length=20,
         choices=OpportunityType.choices,
     )
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PUBLISHED,
+        help_text='Drafts and archived records are never shown on the public site.',
+    )
     title = models.CharField(max_length=255)
     provider = models.CharField(max_length=255)
     image = models.CharField(max_length=500, blank=True, default='')
+    image_file = models.ImageField(
+        upload_to='opportunities/',
+        max_length=255,
+        blank=True,
+        null=True,
+        help_text='Optional upload. Takes precedence over the image URL above.',
+    )
     benefit = models.CharField(max_length=255)
     deadline = models.CharField(max_length=100)
+    deadline_date = models.DateField(
+        blank=True,
+        null=True,
+        help_text=(
+            'Machine-readable closing date. Published records are hidden from '
+            'the site after this date.'
+        ),
+    )
     verified = models.CharField(max_length=100, blank=True, default='')
     mode = models.CharField(max_length=100, blank=True, default='')
     min_education = models.CharField(max_length=40, blank=True, default='')
@@ -170,16 +208,72 @@ class Opportunity(models.Model):
         OpportunityType.INTERNSHIP: 'int',
     }
 
+    objects = OpportunityQuerySet.as_manager()
+
     class Meta:
         managed = False
         db_table = 'avsar_opportunity'
         ordering = ['title']
+
+    # Accepted formats when an editor types a date into the free-text field.
+    DEADLINE_FORMATS = (
+        '%d %b %Y',
+        '%d %B %Y',
+        '%d %b, %Y',
+        '%d %B, %Y',
+        '%d/%m/%Y',
+        '%d-%m-%Y',
+        '%Y-%m-%d',
+    )
 
     def __str__(self):
         return self.title
 
     def get_absolute_url(self):
         return reverse('pages:opportunity_detail', args=[self.pk])
+
+    @classmethod
+    def parse_deadline(cls, value):
+        """Turn display text such as "15 Nov 2026" into a date, or None."""
+        text = ' '.join(str(value or '').split())
+        if not text:
+            return None
+        for date_format in cls.DEADLINE_FORMATS:
+            try:
+                return datetime.strptime(text, date_format).date()
+            except ValueError:
+                continue
+        return None
+
+    def sync_deadline(self):
+        """Keep the display text and the machine-readable date in step."""
+        if self.deadline_date and not self.deadline:
+            self.deadline = f'{self.deadline_date.day} {self.deadline_date:%b %Y}'
+        elif self.deadline and not self.deadline_date:
+            self.deadline_date = self.parse_deadline(self.deadline)
+
+    @property
+    def is_closed(self):
+        """True when a published record is past its application date."""
+        return bool(
+            self.status == self.Status.PUBLISHED
+            and self.deadline_date
+            and self.deadline_date < timezone.localdate()
+        )
+
+    @property
+    def is_public(self):
+        return self.status == self.Status.PUBLISHED and not self.is_closed
+
+    @property
+    def display_image(self):
+        """Uploaded image when present, otherwise the external URL."""
+        if self.image_file:
+            try:
+                return self.image_file.url
+            except ValueError:
+                return ''
+        return self.image
 
     def generate_id(self):
         """Return the next free ID for this type, e.g. ``schm-07``."""
@@ -195,6 +289,7 @@ class Opportunity(models.Model):
         return f'{prefix}-{highest + 1:02d}'
 
     def save(self, *args, **kwargs):
+        self.sync_deadline()
         if self.pk:
             return super().save(*args, **kwargs)
 
