@@ -249,6 +249,39 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static'),]
 # serves the collected files from its CDN.
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+
+# Uploaded media (catalogue images)
+# https://docs.djangoproject.com/en/6.1/topics/files/
+#
+# Vercel's filesystem is read-only, so uploads need object storage. Set
+# AWS_STORAGE_BUCKET_NAME (Cloudflare R2, S3, MinIO, ...) in production; without
+# it files are written under MEDIA_ROOT, which is fine for local development.
+
+MEDIA_URL = os.environ.get('MEDIA_URL', '/media/').strip() or '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME', '').strip()
+REMOTE_MEDIA_ENABLED = bool(AWS_STORAGE_BUCKET_NAME)
+
+if REMOTE_MEDIA_ENABLED:
+    AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID', '').strip()
+    AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY', '').strip()
+    AWS_S3_ENDPOINT_URL = os.environ.get('AWS_S3_ENDPOINT_URL', '').strip()
+    AWS_S3_REGION_NAME = os.environ.get('AWS_S3_REGION_NAME', '').strip() or None
+    # Public bucket, served through the CDN/custom domain in MEDIA_URL.
+    AWS_QUERYSTRING_AUTH = False
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_DEFAULT_ACL = None
+    AWS_S3_OBJECT_PARAMETERS = {
+        'CacheControl': 'public, max-age=31536000, immutable',
+    }
+    STORAGES = {
+        'default': {'BACKEND': 'storages.backends.s3.S3Storage'},
+        'staticfiles': {
+            'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+        },
+    }
+
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 

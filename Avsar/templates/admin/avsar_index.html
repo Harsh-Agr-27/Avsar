@@ -1,0 +1,163 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static catalogue_stats log %}
+
+{% block title %}Dashboard | Avsar administration{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'pages/admin_dashboard.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard avsar-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+{% catalogue_stats as stats %}
+<div id="content-main">
+  <section class="dashboard-hero">
+    <p class="dashboard-eyebrow">Avsar catalogue</p>
+    <h1>Dashboard</h1>
+    <p class="dashboard-subtitle">
+      What students can see today, and what needs attention. Today is
+      {{ stats.today|date:"j M Y" }}.
+    </p>
+    <div class="dashboard-actions">
+      <a class="button dashboard-button" href="{% url 'admin:pages_scheme_add' %}">Add scheme</a>
+      <a class="button dashboard-button" href="{% url 'admin:pages_scholarship_add' %}">Add scholarship</a>
+      <a class="button dashboard-button" href="{% url 'admin:pages_internship_add' %}">Add internship</a>
+    </div>
+  </section>
+
+  <section class="dashboard-stats" aria-label="Catalogue totals">
+    <article class="stat-card stat-card-live">
+      <span class="stat-label">Live on the site</span>
+      <strong class="stat-value">{{ stats.live }}</strong>
+      <span class="stat-hint">published and open</span>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Published</span>
+      <strong class="stat-value">{{ stats.published }}</strong>
+      <span class="stat-hint">includes {{ stats.closed }} past deadline</span>
+    </article>
+    <article class="stat-card stat-card-amber">
+      <span class="stat-label">Closing in 30 days</span>
+      <strong class="stat-value">{{ stats.closing_soon }}</strong>
+      <span class="stat-hint">needs a review soon</span>
+    </article>
+    <article class="stat-card stat-card-muted">
+      <span class="stat-label">Drafts</span>
+      <strong class="stat-value">{{ stats.draft }}</strong>
+      <span class="stat-hint">hidden from the site</span>
+    </article>
+    <article class="stat-card stat-card-muted">
+      <span class="stat-label">Archived</span>
+      <strong class="stat-value">{{ stats.archived }}</strong>
+      <span class="stat-hint">kept for reference</span>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Catalogue total</span>
+      <strong class="stat-value">{{ stats.total }}</strong>
+      <span class="stat-hint">all sections</span>
+    </article>
+  </section>
+
+  {% if stats.closed %}
+    <div class="dashboard-callout" role="status">
+      <div>
+        <strong>{{ stats.closed }} published opportunit{{ stats.closed|pluralize:"y,ies" }} passed the deadline</strong>
+        <span>The public site already hides them. Extend the date or archive the record to keep the list tidy.</span>
+      </div>
+      <a href="#sections">Review sections</a>
+    </div>
+  {% endif %}
+
+  <section class="dashboard-panel" id="sections">
+    <div class="dashboard-panel-heading">
+      <h2>Sections</h2>
+      <p>Each catalogue type has its own list, so records never mix.</p>
+    </div>
+    <div class="dashboard-table-wrap">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th scope="col">Section</th>
+            <th scope="col">Live</th>
+            <th scope="col">Published</th>
+            <th scope="col">Drafts</th>
+            <th scope="col">Archived</th>
+            <th scope="col">Closing soon</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for section in stats.sections %}
+            <tr>
+              <th scope="row">
+                <a href="{{ section.url }}">{{ section.label }}</a>
+                <span class="dashboard-row-note">{{ section.total }} in total</span>
+              </th>
+              <td>{{ section.live }}</td>
+              <td>{{ section.published }}</td>
+              <td>{{ section.draft }}</td>
+              <td>{{ section.archived }}</td>
+              <td>{{ section.closing_soon }}</td>
+              <td class="dashboard-row-actions">
+                <a href="{{ section.add_url }}">Add</a>
+                <a href="{{ section.url }}">Manage</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="dashboard-panel dashboard-panel-people">
+    <div class="dashboard-panel-heading">
+      <h2>People</h2>
+      <p>Support views for student accounts.</p>
+    </div>
+    <ul class="dashboard-links">
+      <li>
+        <a href="{% url 'admin:pages_scholarshipprofile_changelist' %}">Scholarship profiles</a>
+        <span>{{ stats.profiles }}</span>
+      </li>
+      <li>
+        <a href="{% url 'admin:auth_user_changelist' %}">Users &amp; staff accounts</a>
+        <span>{{ stats.staff }} staff</span>
+      </li>
+    </ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block sidebar %}
+<div id="content-related">
+  <div class="dashboard-panel dashboard-panel-activity">
+    <div class="dashboard-panel-heading">
+      <h2>Recent activity</h2>
+      <p>Your last changes.</p>
+    </div>
+    {% get_admin_log 8 as admin_log for_user user %}
+    {% if not admin_log %}
+      <p class="dashboard-empty">No changes yet. Start by adding an opportunity.</p>
+    {% else %}
+      <ul class="dashboard-activity">
+        {% for entry in admin_log %}
+          <li>
+            <span class="dashboard-activity-meta">{{ entry.action_time|date:"j M, H:i" }}</span>
+            <span class="dashboard-activity-text">
+              {% if entry.is_addition %}Added{% elif entry.is_change %}Changed{% else %}Deleted{% endif %}
+              {% if entry.get_admin_url %}
+                <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+              {% else %}
+                {{ entry.object_repr }}
+              {% endif %}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
