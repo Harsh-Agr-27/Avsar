@@ -290,6 +290,178 @@ class OpportunityCatalogTests(TestCase):
         self.assertNotContains(response, 'Back to top')
 
 
+class AdminDashboardTests(TestCase):
+    def setUp(self):
+        Opportunity.objects.all().delete()
+        self.admin_user = get_user_model().objects.create_superuser(
+            username='admin@example.com',
+            email='admin@example.com',
+            password='A-Strong-Admin-Password-218!',
+        )
+
+    def test_admin_login_uses_avsar_style_and_opens_dashboard(self):
+        login_page = self.client.get('/admin/login/')
+        self.assertEqual(login_page.status_code, 200)
+        self.assertContains(login_page, 'pages/admin.css')
+        self.assertContains(login_page, 'name="next"')
+        self.assertContains(login_page, 'pages/auth.css')
+        self.assertContains(login_page, 'Welcome back.')
+
+        failed_login = self.client.post('/admin/login/', {
+            'username': 'invalid-admin',
+            'password': 'invalid-password',
+            'next': '/admin/',
+        })
+        self.assertEqual(failed_login.status_code, 200)
+        self.assertContains(failed_login, 'form-errors')
+
+        login_response = self.client.post('/admin/login/', {
+            'username': self.admin_user.username,
+            'password': 'A-Strong-Admin-Password-218!',
+            'next': '/admin/',
+        })
+
+        self.assertRedirects(login_response, '/admin/')
+        dashboard_response = self.client.get('/admin/')
+        self.assertEqual(dashboard_response.status_code, 200)
+        self.assertContains(dashboard_response, 'Opportunity dashboard')
+        self.assertContains(dashboard_response, 'Total opportunities')
+        self.assertContains(dashboard_response, 'pages/admin.css')
+
+    def test_dashboard_counts_each_opportunity_type_and_links_catalogue_actions(self):
+        Opportunity.objects.create(
+            id='admin-scheme',
+            opportunity_type='scheme',
+            title='Admin test scheme',
+            provider='Test provider',
+            benefit='Support',
+            deadline='30 Nov 2026',
+            description='A test scheme.',
+            official_link='https://example.com/scheme',
+        )
+        Opportunity.objects.create(
+            id='admin-internship',
+            opportunity_type='internship',
+            title='Admin test internship',
+            provider='Test provider',
+            benefit='Experience',
+            deadline='30 Nov 2026',
+            description='A test internship.',
+            official_link='https://example.com/internship',
+        )
+        self.client.force_login(self.admin_user)
+
+        response = self.client.get('/admin/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Total opportunities')
+        self.assertContains(response, '<strong>2</strong>', html=True)
+        self.assertContains(response, '<strong>1</strong>', html=True)
+        self.assertContains(response, '/admin/pages/opportunity/add/')
+        self.assertContains(response, '/admin/pages/opportunity/')
+        self.assertContains(response, '/admin/auth/user/')
+
+    def test_staff_can_add_edit_and_delete_catalogue_opportunities(self):
+        self.client.force_login(self.admin_user)
+        add_page = self.client.get(reverse('admin:pages_opportunity_add'))
+        self.assertEqual(add_page.status_code, 200)
+        self.assertContains(add_page, 'pages/admin.css')
+        self.assertContains(add_page, 'change-form')
+        self.assertContains(add_page, 'opportunity-editor-intro')
+        self.assertContains(add_page, 'opportunity-editor-sections')
+
+        opportunity_fields = {
+            'id': 'admin-managed',
+            'opportunity_type': 'scheme',
+            'title': 'New admin scheme',
+            'provider': 'Test provider',
+            'image': '',
+            'benefit': 'Financial support',
+            'deadline': '30 Nov 2026',
+            'verified': '',
+            'mode': '',
+            'official_link': 'https://example.com/new',
+            'min_education': '',
+            'min_marks': '',
+            'max_income': '',
+            'category': '',
+            'gender': '',
+            'state': '',
+            'min_age': '',
+            'max_age': '',
+            'pwd_only': '',
+            'skills': '[]',
+            'eligibility': '',
+            'documents': '',
+            'description': 'A newly added scheme.',
+        }
+
+        add_response = self.client.post(
+            reverse('admin:pages_opportunity_add'),
+            {**opportunity_fields, '_save': 'Save'},
+        )
+        self.assertRedirects(add_response, reverse('admin:pages_opportunity_changelist'))
+        opportunity = Opportunity.objects.get(pk='admin-managed')
+
+        edit_response = self.client.post(
+            reverse('admin:pages_opportunity_change', args=[opportunity.pk]),
+            {**opportunity_fields, 'title': 'Updated admin scheme', '_save': 'Save'},
+        )
+        self.assertRedirects(edit_response, reverse('admin:pages_opportunity_changelist'))
+        opportunity.refresh_from_db()
+        self.assertEqual(opportunity.title, 'Updated admin scheme')
+
+        delete_response = self.client.post(
+            reverse('admin:pages_opportunity_delete', args=[opportunity.pk]),
+            {'post': 'yes'},
+        )
+        self.assertRedirects(delete_response, reverse('admin:pages_opportunity_changelist'))
+        self.assertFalse(Opportunity.objects.filter(pk='admin-managed').exists())
+
+    def test_registered_people_list_shows_contact_details_without_edit_access(self):
+        student = get_user_model().objects.create_user(
+            username='student@example.com',
+            email='student@example.com',
+            first_name='Student Example',
+            password='A-Strong-Student-Password-218!',
+        )
+        self.client.force_login(self.admin_user)
+
+        list_response = self.client.get(reverse('admin:auth_user_changelist'))
+
+        self.assertEqual(list_response.status_code, 200)
+        self.assertContains(list_response, '<h1>Registered people</h1>', html=True)
+        self.assertContains(list_response, 'Student Example')
+        self.assertContains(list_response, 'student@example.com')
+        self.assertEqual(list_response.context['cl'].result_count, 1)
+
+        change_url = reverse('admin:auth_user_change', args=[student.pk])
+        edit_page = self.client.get(change_url)
+        self.assertEqual(edit_page.status_code, 200)
+        self.assertContains(edit_page, 'Student Example')
+        self.assertContains(edit_page, 'student@example.com')
+
+        edit_response = self.client.post(change_url, {
+            'email': 'changed@example.com',
+            '_save': 'Save',
+        })
+        self.assertEqual(edit_response.status_code, 403)
+        student.refresh_from_db()
+        self.assertEqual(student.email, 'student@example.com')
+
+    def test_non_staff_users_cannot_access_admin_login_or_dashboard(self):
+        user = get_user_model().objects.create_user(
+            username='member@example.com',
+            email='member@example.com',
+            password='A-Strong-Member-Password-218!',
+        )
+        self.client.force_login(user)
+
+        response = self.client.get('/admin/')
+
+        self.assertRedirects(response, '/admin/login/?next=/admin/')
+
+
 class VercelServicesConfigTests(TestCase):
     """Guard the Vercel Services wiring (vercel.json + service requirements).
 

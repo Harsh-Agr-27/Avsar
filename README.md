@@ -72,6 +72,11 @@ python Avsar/manage.py createsuperuser
 ```
 
 The Django admin is available at `/admin/`.
+Staff users sign in there to view the Avsar-styled opportunity dashboard, check
+totals by category, and add, edit, or delete catalogue entries.
+The dashboard also links to a read-only directory of registered people with
+their stored name, email address, registration date, and account status. The
+site does not currently collect phone numbers.
 
 ## Migrations
 

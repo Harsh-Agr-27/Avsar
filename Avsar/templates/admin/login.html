@@ -1,0 +1,75 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Admin sign in | Avsar{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'pages/base.css' %}">
+  <link rel="stylesheet" href="{% static 'pages/auth.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login admin-login-page{% endblock %}
+{% block branding %}{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+  <div class="auth-page admin-auth-page">
+    <header class="auth-site-header">
+      <a class="brand" href="{% url 'pages:home' %}" aria-label="Avsar home">
+        <img src="{% static 'pages/avsar-logo.png' %}" alt="">
+        <span>Avsar</span>
+      </a>
+    </header>
+
+    <main class="auth-layout admin-auth-layout">
+      <section class="auth-intro">
+        <p class="auth-eyebrow">Avsar administration</p>
+        <h1>Welcome back.</h1>
+        <p class="auth-intro-copy">
+          Keep scholarships, government schemes, and internships up to date for
+          the students who rely on them.
+        </p>
+      </section>
+
+      <section class="auth-panel">
+        <div class="auth-form-wrap">
+          <p class="auth-eyebrow">Admin portal</p>
+          <h2>Sign in</h2>
+          <p class="auth-subtitle">Use your staff account to manage the Avsar catalogue.</p>
+
+          <form class="auth-form" action="{{ app_path }}" method="post" id="login-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+              <div class="field-error" role="alert">{{ form.username.errors }}</div>
+            {% endif %}
+
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+              <div class="field-error" role="alert">{{ form.password.errors }}</div>
+            {% endif %}
+
+            <input type="hidden" name="next" value="{{ next }}">
+            <button class="auth-submit" type="submit">Log in</button>
+          </form>
+
+          <p class="auth-footer">
+            Admin access is restricted to authorised staff.
+            <a href="{% url 'pages:home' %}">Return to Avsar</a>
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+{% endblock %}

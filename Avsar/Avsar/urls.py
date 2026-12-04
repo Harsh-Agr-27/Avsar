@@ -1,8 +1,9 @@
-"""Project URL configuration: admin is built in; pages owns the public site URLs."""
-from django.contrib import admin
+"""Project URL configuration: Django admin and public site routes."""
 from django.urls import include, path
 
+from pages.admin import avsar_admin_site
+
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('admin/', avsar_admin_site.urls),
     path('', include('pages.urls')),
 ]

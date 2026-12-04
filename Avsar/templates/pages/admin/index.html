@@ -1,0 +1,56 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+  <div id="content-main" class="avsar-dashboard">
+    <header class="dashboard-heading">
+      <p class="dashboard-eyebrow">Avsar catalogue</p>
+      <h1>Opportunity dashboard</h1>
+      <p>Review your catalogue at a glance, then update opportunities whenever details change.</p>
+    </header>
+
+    <section class="dashboard-stats" aria-label="Opportunity totals">
+      <article class="dashboard-stat dashboard-stat-total">
+        <span class="stat-label">Total opportunities</span>
+        <strong>{{ opportunity_total }}</strong>
+        <span class="stat-note">Across all categories</span>
+      </article>
+      {% for item in opportunity_counts %}
+        <article class="dashboard-stat">
+          <span class="stat-label">{{ item.label }}</span>
+          <strong>{{ item.count }}</strong>
+          <span class="stat-note">In the catalogue</span>
+        </article>
+      {% endfor %}
+    </section>
+
+    <section class="dashboard-catalogue module">
+      <div class="catalogue-heading">
+        <div>
+          <p class="dashboard-eyebrow">Catalogue management</p>
+          <h2>Opportunities</h2>
+        </div>
+        <a class="button" href="{% url 'admin:pages_opportunity_add' %}">Add opportunity</a>
+      </div>
+      <p>Create, update, and remove schemes, scholarships, and internships from one place.</p>
+      <a class="catalogue-link" href="{% url 'admin:pages_opportunity_changelist' %}">
+        View and manage all opportunities <span aria-hidden="true">→</span>
+      </a>
+    </section>
+
+    {% if can_view_registered_users %}
+      <section class="dashboard-catalogue dashboard-people module">
+        <div class="catalogue-heading">
+          <div>
+            <p class="dashboard-eyebrow">People directory</p>
+            <h2>Registered people</h2>
+          </div>
+        </div>
+        <p>Find registered users by name or email and view their contact details.</p>
+        <a class="catalogue-link" href="{% url 'admin:auth_user_changelist' %}">
+          View registered people <span aria-hidden="true">→</span>
+        </a>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

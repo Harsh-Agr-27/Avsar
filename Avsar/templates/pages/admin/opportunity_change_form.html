@@ -1,0 +1,25 @@
+{% extends "admin/change_form.html" %}
+
+{% block form_top %}
+  <section class="opportunity-editor-intro" aria-label="Opportunity editor">
+    <div>
+      <p class="opportunity-editor-eyebrow">
+        {% if add %}Create a catalogue entry{% else %}Update catalogue entry{% endif %}
+      </p>
+      <h2>
+        {% if add %}Build an opportunity listing{% else %}Update the listing details{% endif %}
+      </h2>
+      <p>
+        Keep the title, eligibility requirements, and official information clear
+        so students know what to expect.
+      </p>
+    </div>
+    <span class="opportunity-editor-mark" aria-hidden="true">✦</span>
+  </section>
+{% endblock %}
+
+{% block field_sets %}
+  <div class="opportunity-editor-sections">
+    {{ block.super }}
+  </div>
+{% endblock %}
