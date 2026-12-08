@@ -402,3 +402,68 @@ class VercelServicesConfigTests(TestCase):
                     ImproperlyConfigured, MISSING_SECRET_KEY_MESSAGE
                 ):
                     require_secret_key()
+
+class DatabaseUrlSettingsTests(TestCase):
+    """`DATABASE_URL` parsing, including Supabase's TLS and pooler rules."""
+
+    def _database_from_url(self, url):
+        # Imported lazily: the settings module is already loaded by the test
+        # runner, and importing it again would otherwise re-read the env.
+        return importlib.import_module('Avsar.settings')._database_from_url(url)
+
+    def test_supabase_direct_url_is_parsed_and_requires_tls(self):
+        database = self._database_from_url(
+            'postgresql://postgres:s3cret@db.abcdefghijkl.supabase.co:5432/postgres'
+        )
+
+        self.assertEqual(database['ENGINE'], 'django.db.backends.postgresql')
+        self.assertEqual(database['NAME'], 'postgres')
+        self.assertEqual(database['USER'], 'postgres')
+        self.assertEqual(database['PASSWORD'], 's3cret')
+        self.assertEqual(database['HOST'], 'db.abcdefghijkl.supabase.co')
+        self.assertEqual(database['PORT'], '5432')
+        # Supabase rejects plaintext connections, so TLS is implied.
+        self.assertEqual(database['OPTIONS']['sslmode'], 'require')
+        self.assertNotIn('DISABLE_SERVER_SIDE_CURSORS', database)
+
+    def test_supabase_pooler_url_disables_server_side_cursors(self):
+        database = self._database_from_url(
+            'postgresql://postgres.abcdefghijkl:s3cret'
+            '@aws-0-ap-south-1.pooler.supabase.com:6543/postgres'
+        )
+
+        self.assertEqual(database['OPTIONS']['sslmode'], 'require')
+        # Supavisor in transaction mode cannot hold a cursor across statements.
+        self.assertTrue(database['DISABLE_SERVER_SIDE_CURSORS'])
+
+    def test_explicit_sslmode_and_options_win_over_the_default(self):
+        database = self._database_from_url(
+            'postgresql://postgres:s3cret@db.abcdefghijkl.supabase.co:5432/postgres'
+            '?sslmode=verify-full&connect_timeout=5'
+        )
+
+        self.assertEqual(database['OPTIONS']['sslmode'], 'verify-full')
+        self.assertEqual(database['OPTIONS']['connect_timeout'], '5')
+
+    def test_plain_postgres_urls_are_left_alone(self):
+        database = self._database_from_url('postgresql://avsar:avsar@localhost:5432/avsar')
+
+        self.assertEqual(database['HOST'], 'localhost')
+        self.assertEqual(database['OPTIONS'], {})
+        self.assertNotIn('DISABLE_SERVER_SIDE_CURSORS', database)
+
+    def test_sqlite_urls_and_unknown_schemes(self):
+        self.assertEqual(
+            self._database_from_url('sqlite:////tmp/avsar.sqlite3')['ENGINE'],
+            'django.db.backends.sqlite3',
+        )
+
+        with self.assertRaises(ImproperlyConfigured):
+            self._database_from_url('mysql://root@localhost/avsar')
+    def test_transaction_pooler_uses_a_transaction_scoped_migration_lock(self):
+        from Avsar.bootstrap import _requires_transaction_scoped_lock
+
+        self.assertTrue(
+            _requires_transaction_scoped_lock({'DISABLE_SERVER_SIDE_CURSORS': True})
+        )
+        self.assertFalse(_requires_transaction_scoped_lock({}))

@@ -140,6 +140,17 @@ WSGI_APPLICATION = 'Avsar.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 
+def _is_supabase_host(host):
+    """True for Supabase's direct (*.supabase.co) and pooler hostnames."""
+    host = (host or '').lower()
+    return host.endswith('.supabase.co') or host.endswith('.supabase.com')
+
+
+def _uses_transaction_pooler(host, port):
+    """True for Supabase's Supavisor pooler, which runs in transaction mode."""
+    return str(port) == '6543' or 'pooler.' in (host or '').lower()
+
+
 def _database_from_url(database_url):
     """Translate a DATABASE_URL (postgres://...) into Django settings."""
     parsed = urlparse(database_url)
@@ -151,23 +162,32 @@ def _database_from_url(database_url):
     if parsed.scheme not in {'postgres', 'postgresql', 'pgsql'}:
         raise ImproperlyConfigured(f'Unsupported DATABASE_URL scheme: {parsed.scheme}')
 
+    host = parsed.hostname or ''
+    port = str(parsed.port or '')
     options = {}
     query = parse_qs(parsed.query)
     for option in ('sslmode', 'connect_timeout', 'application_name'):
         if query.get(option):
             options[option] = query[option][0]
+    if 'sslmode' not in options and _is_supabase_host(host):
+        # Supabase rejects non-TLS connections; require it unless overridden.
+        options['sslmode'] = 'require'
 
-    return {
+    database = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': unquote(parsed.path.lstrip('/')),
         'USER': unquote(parsed.username or ''),
         'PASSWORD': unquote(parsed.password or ''),
-        'HOST': parsed.hostname or '',
-        'PORT': str(parsed.port or ''),
+        'HOST': host,
+        'PORT': port,
         # Serverless functions should not hold connections between invocations.
         'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '0')),
         'OPTIONS': options,
     }
+    if _uses_transaction_pooler(host, port):
+        # Supavisor in transaction mode cannot keep server-side cursors open.
+        database['DISABLE_SERVER_SIDE_CURSORS'] = True
+    return database
 
 
 DATABASE_URL = (
@@ -179,17 +199,27 @@ if DATABASE_URL:
     # Vercel Postgres/Neon and most managed hosts hand you a single URL.
     DATABASES = {'default': _database_from_url(DATABASE_URL)}
 elif os.environ.get('DB_HOST', '').strip():
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('DB_NAME', 'Avsar'),
-            'USER': os.environ.get('DB_USER', 'postgres'),
-            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-            'HOST': os.environ['DB_HOST'],
-            'PORT': os.environ.get('DB_PORT', '5432'),
-            'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '0')),
-        }
+    db_host = os.environ['DB_HOST'].strip()
+    db_port = os.environ.get('DB_PORT', '5432')
+    db_options = {}
+    db_sslmode = os.environ.get('DB_SSLMODE', '').strip()
+    if not db_sslmode and _is_supabase_host(db_host):
+        db_sslmode = 'require'
+    if db_sslmode:
+        db_options['sslmode'] = db_sslmode
+    db_default = {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('DB_NAME', 'Avsar'),
+        'USER': os.environ.get('DB_USER', 'postgres'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': db_host,
+        'PORT': db_port,
+        'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '0')),
+        'OPTIONS': db_options,
     }
+    if _uses_transaction_pooler(db_host, db_port):
+        db_default['DISABLE_SERVER_SIDE_CURSORS'] = True
+    DATABASES = {'default': db_default}
 else:
     # Zero-configuration fallback: SQLite. Vercel's filesystem is read-only
     # except for /tmp, which is per-instance and discarded, so a deployment
