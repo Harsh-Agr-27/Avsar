@@ -47,7 +47,8 @@ def require_secret_key():
 
 
 # Arbitrary constant used to serialise migrations across function instances.
-# Postgres advisory locks are per-database and released with the session.
+# Postgres advisory locks are per-database; a session-level lock is released
+# when the session ends, a transaction-level one when the transaction does.
 _MIGRATION_LOCK_ID = 7_289_431_065_412
 
 _state = {'checked': False}
@@ -69,6 +70,15 @@ def _migrate():
     call_command('migrate', interactive=False, verbosity=verbosity)
 
 
+def _requires_transaction_scoped_lock(database_settings):
+    """True when the connection goes through a transaction-mode pooler.
+
+    Settings sets ``DISABLE_SERVER_SIDE_CURSORS`` for those URLs; the same
+    pooler behaviour makes session-scoped advisory locks unsafe.
+    """
+    return bool(database_settings.get('DISABLE_SERVER_SIDE_CURSORS'))
+
+
 def ensure_database_ready():
     """Apply migrations once per process, never raising into the request."""
     if _state['checked']:
@@ -87,15 +97,29 @@ def ensure_database_ready():
     try:
         if is_postgres:
             # Concurrent cold starts would otherwise race on DDL statements.
-            with connection.cursor() as cursor:
-                cursor.execute('SELECT pg_advisory_lock(%s)', [_MIGRATION_LOCK_ID])
-            try:
-                _migrate()
-            finally:
+            if _requires_transaction_scoped_lock(connection.settings_dict):
+                # Supavisor's transaction pooler (Supabase port 6543) hands each
+                # transaction a different server connection, so a session-level
+                # lock could be left behind on a connection we never see again.
+                # Take the lock and migrate inside one transaction instead.
+                from django.db import transaction
+
+                with transaction.atomic():
+                    with connection.cursor() as cursor:
+                        cursor.execute(
+                            'SELECT pg_advisory_xact_lock(%s)', [_MIGRATION_LOCK_ID]
+                        )
+                    _migrate()
+            else:
                 with connection.cursor() as cursor:
-                    cursor.execute(
-                        'SELECT pg_advisory_unlock(%s)', [_MIGRATION_LOCK_ID]
-                    )
+                    cursor.execute('SELECT pg_advisory_lock(%s)', [_MIGRATION_LOCK_ID])
+                try:
+                    _migrate()
+                finally:
+                    with connection.cursor() as cursor:
+                        cursor.execute(
+                            'SELECT pg_advisory_unlock(%s)', [_MIGRATION_LOCK_ID]
+                        )
         else:
             _migrate()
     except Exception:

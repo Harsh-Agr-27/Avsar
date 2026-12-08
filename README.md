@@ -13,21 +13,31 @@ and see which opportunities they are eligible for.
 
 ### 1. Create the database
 
-In the Vercel dashboard open **Storage → Create Database → Postgres**
-(Neon-backed, free tier available), or use any Postgres provider such as
-[Neon](https://neon.tech). Connecting it to the project sets `DATABASE_URL`
-(and/or `POSTGRES_URL`) automatically for every environment.
+Avsar only needs a Postgres connection string, so any provider works:
 
-Without a database the app still boots and serves the catalogue, but SQLite on
-Vercel lives in `/tmp`: data is discarded when the function instance recycles.
-Use Postgres for anything real.
+- **[Supabase](https://supabase.com)** — this is what the hosted database uses
+  today; see [Supabase](#supabase). Create a project, then copy a connection
+  string from **Project Settings → Database**. For Vercel, prefer the
+  **Connection pooling** (Supavisor) URI on port `6543`, which survives
+  serverless connection churn. The app adds `sslmode=require` for
+  `*.supabase.co` hosts and turns off server-side cursors when it sees the
+  pooler.
+- **Vercel Postgres / Neon** — in the Vercel dashboard open
+  **Storage → Create Database → Postgres** (Neon-backed, free tier). Connecting
+  it to the project sets `DATABASE_URL` (and/or `POSTGRES_URL`) automatically
+  for every environment.
+
+Put the URL in `DATABASE_URL` (or `POSTGRES_URL`). Without a database the app
+still boots and serves the catalogue, but SQLite on Vercel lives in `/tmp`:
+data is discarded when the function instance recycles, so use Postgres for
+anything real.
 
 ### 2. Set the required environment variables
 
 | Variable | Required | Notes |
 | --- | --- | --- |
 | `DJANGO_SECRET_KEY` | **Yes** on Vercel | Required at request time: the app refuses to serve without it and the function logs a clear error. It is *not* needed to build, so the build succeeds without it. Generate with `python -c "import secrets; print(secrets.token_urlsafe(50))"`. |
-| `DATABASE_URL` | Recommended | Set automatically by the Vercel Postgres integration. `POSTGRES_URL` also works. |
+| `DATABASE_URL` | Recommended | Any Postgres URL. Set automatically by the Vercel Postgres integration; for Supabase paste the pooled (port `6543`) URI. `POSTGRES_URL` also works. |
 | `DEBUG` | No | Defaults to `False`. Never enable in production. |
 | `ALLOWED_HOSTS` | Only for custom domains | `*.vercel.app` hosts and the deployment URL are trusted automatically. |
 | `CSRF_TRUSTED_ORIGINS` | Only for custom domains | e.g. `https://avsar.example.com`. |
@@ -72,6 +82,61 @@ python Avsar/manage.py createsuperuser
 ```
 
 The Django admin is available at `/admin/`.
+
+## Supabase
+
+The hosted database lives in a Supabase project (`Avsar`, region
+`ap-northeast-1`, Postgres 17). The schema is plain Django — no Supabase SDK,
+no RLS policies — so anything below is ordinary `manage.py` usage.
+
+**What already exists there**
+
+| Table | Purpose |
+| --- | --- |
+| `avsar_opportunity` | The catalogue (unmanaged model, 38 seeded rows) |
+| `pages_scholarshipprofile` | Optional student profile |
+| `auth_user`, `auth_group`, `auth_permission` + join tables | Django accounts and permissions |
+| `django_admin_log` | Admin audit trail |
+| `django_content_type`, `django_migrations`, `django_session` | Django internals |
+
+Two extra indexes cover the public catalogue: `avsar_opportunity_deadline_idx`
+and `avsar_opportunity_status_idx`.
+
+**Connect to it**
+
+1. Copy a connection string from **Project Settings → Database**.
+2. Set it as `DATABASE_URL` locally (`Avsar/.env`) and in Vercel:
+
+   ```bash
+   # Pooled connection (recommended on Vercel)
+   DATABASE_URL=postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres
+   # Direct connection (fine for one-off commands from your machine)
+   DATABASE_URL=postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres
+   ```
+
+3. Check the wiring and create an admin account:
+
+   ```bash
+   python Avsar/manage.py showmigrations pages   # all five applied
+   python Avsar/manage.py createsuperuser
+   ```
+
+Because `django_migrations` is already populated, `migrate` (and the cold-start
+`ensure_database_ready()` hook) is a no-op against this project. A *new*
+Supabase project is different: point `DATABASE_URL` at it and the first request
+creates the full schema and seeds the catalogue from
+`Avsar/pages/fixtures/opportunities.json`.
+
+**Notes**
+
+- Django connects as the `postgres` role, which bypasses row-level security.
+  Don't enable the Supabase Data API for these tables: authentication and
+  authorisation are Django's, and a publishable key would expose rows the site
+  hides.
+- Uploaded images are not stored in Postgres. They need object storage (see
+  `AWS_*`/`MEDIA_URL` in [`.env.example`](.env.example)).
+- Keep the database password out of git. Use `vercel env pull` to fetch it for
+  local commands instead of committing an `.env`.
 
 ## Migrations
 
