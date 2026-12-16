@@ -23,7 +23,7 @@ html {
 body {
   min-width: 320px;
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: 1.12rem;
 }
 
 .visually-hidden {
@@ -42,7 +42,7 @@ body {
   align-items: center;
   gap: 0.6rem;
   color: var(--navy);
-  font-size: 1.54rem;
+  font-size: 1.62rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -92,7 +92,7 @@ body {
 
 .nav-dropdown summary span {
   margin-left: 0.2rem;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 .nav-dropdown-menu {
@@ -113,7 +113,7 @@ body {
   padding: 0.65rem 0.75rem;
   border-radius: 0.35rem;
   color: #3d4964;
-  font-size: 0.99rem;
+  font-size: 1.04rem;
   text-decoration: none;
 }
 
@@ -125,7 +125,7 @@ body {
 
 .nav-link {
   color: #3d4964;
-  font-size: 1.03rem;
+  font-size: 1.08rem;
   font-weight: 600;
   text-decoration: none;
   transition: color 160ms ease;
@@ -146,7 +146,7 @@ body {
   border-radius: 0.45rem;
   background: var(--navy);
   color: #fff;
-  font-size: 1.01rem;
+  font-size: 1.06rem;
   font-weight: 700;
   text-decoration: none;
   transition: background-color 160ms ease, transform 160ms ease;
@@ -169,7 +169,7 @@ body {
   color: #3d4964;
   cursor: pointer;
   font: inherit;
-  font-size: 1.03rem;
+  font-size: 1.08rem;
   font-weight: 600;
 }
 
@@ -207,7 +207,7 @@ body {
 
 .footer-brand {
   flex: 0 0 auto;
-  font-size: 1.26rem;
+  font-size: 1.32rem;
 }
 
 .footer-brand img {
@@ -219,7 +219,7 @@ body {
   flex: 0 1 32rem;
   margin: 0 0 0 auto;
   color: #657087;
-  font-size: 0.94rem;
+  font-size: 0.99rem;
   line-height: 1.5;
   text-align: right;
 }
@@ -241,11 +241,11 @@ body {
 
   .footer-tagline {
     flex-basis: 60%;
-    font-size: 0.86rem;
+    font-size: 0.9rem;
   }
 
   .site-nav .nav-link {
-    font-size: 0.92rem;
+    font-size: 0.97rem;
   }
 
   .nav-dropdown-menu {
@@ -256,11 +256,11 @@ body {
   .site-nav .nav-account {
     min-height: 2.4rem;
     padding: 0.45rem 0.7rem;
-    font-size: 0.92rem;
+    font-size: 0.97rem;
   }
 
   .site-nav .nav-logout button {
-    font-size: 0.92rem;
+    font-size: 0.97rem;
   }
 }
 
@@ -274,7 +274,7 @@ body {
 
   .brand {
     gap: 0.4rem;
-    font-size: 1.26rem;
+    font-size: 1.32rem;
   }
 
   .brand img {
