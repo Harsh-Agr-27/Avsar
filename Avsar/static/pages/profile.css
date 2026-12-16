@@ -10,7 +10,7 @@
 
 .profile-home-link {
   color: var(--blue);
-  font-size: 1.03rem;
+  font-size: 1.08rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -39,7 +39,7 @@
   max-width: none;
   margin: 0;
   color: var(--navy);
-  font-size: clamp(2.16rem, 5vw, 3.24rem);
+  font-size: clamp(2.27rem, 5vw, 3.4rem);
   letter-spacing: -0.04em;
   line-height: 1.12;
 }
@@ -53,12 +53,12 @@
   padding: 0.9rem 1rem;
   border-left: 3px solid var(--gold);
   background: #fcf8ed;
-  font-size: 1.03rem;
+  font-size: 1.08rem;
 }
 
 .profile-heading .profile-age {
   color: var(--navy);
-  font-size: 1.06rem;
+  font-size: 1.11rem;
 }
 
 .profile-success {
@@ -85,21 +85,21 @@
 .profile-section legend {
   padding: 0 0.5rem;
   color: var(--navy);
-  font-size: 1.21rem;
+  font-size: 1.27rem;
   font-weight: 750;
 }
 
 .profile-section legend span {
   margin-right: 0.35rem;
   color: var(--gold);
-  font-size: 0.94rem;
+  font-size: 0.99rem;
   letter-spacing: 0.08em;
 }
 
 .profile-section-copy {
   margin: 0 0 1.2rem;
   color: var(--muted);
-  font-size: 1.01rem;
+  font-size: 1.06rem;
   line-height: 1.55;
 }
 
@@ -141,7 +141,7 @@
 
 .profile-field label {
   color: #303b5a;
-  font-size: 0.99rem;
+  font-size: 1.04rem;
   font-weight: 650;
 }
 
@@ -166,7 +166,7 @@
 
 .profile-field small {
   color: var(--muted);
-  font-size: 0.94rem;
+  font-size: 0.99rem;
   line-height: 1.45;
 }
 
@@ -208,6 +208,6 @@
 
 @media (max-width: 480px) {
   .profile-site-header .brand {
-    font-size: 1.32rem;
+    font-size: 1.39rem;
   }
 }
