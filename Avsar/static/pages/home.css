@@ -11,7 +11,7 @@
 .home-eyebrow {
   margin: 0 0 1rem;
   color: #0e858a;
-  font-size: 0.76rem;
+  font-size: 0.91rem;
   font-weight: 800;
   letter-spacing: 0.16em;
   line-height: 1.5;
@@ -43,7 +43,7 @@
   max-width: 20ch;
   margin: 0;
   color: var(--navy);
-  font-size: clamp(2.2rem, 4vw, 3rem);
+  font-size: clamp(2.38rem, 4vw, 3.24rem);
   font-weight: 750;
   letter-spacing: -0.055em;
   line-height: 1.05;
@@ -53,7 +53,7 @@
   max-width: 36rem;
   margin: 0.65rem 0 0;
   color: #63718a;
-  font-size: 0.9rem;
+  font-size: 1.03rem;
   line-height: 1.55;
 }
 
@@ -76,7 +76,7 @@
   border-radius: 0.45rem;
   background: #fff;
   color: var(--navy);
-  font-size: 0.9rem;
+  font-size: 1.03rem;
   font-weight: 750;
   text-decoration: none;
   transition: transform 160ms ease, box-shadow 160ms ease;
@@ -92,7 +92,7 @@
 
 .hero-button span,
 .steps-button span {
-  font-size: 1.1rem;
+  font-size: 1.21rem;
 }
 
 .hero-note {
@@ -107,14 +107,14 @@
 
 .hero-note-mark {
   color: #e7bd65;
-  font-size: 3rem;
+  font-size: 3.24rem;
   line-height: 1;
 }
 
 .hero-note p {
   max-width: 12rem;
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 1.01rem;
   line-height: 1.55;
 }
 
@@ -136,7 +136,7 @@
 .steps-intro h2 {
   margin: 0;
   color: var(--navy);
-  font-size: clamp(2.2rem, 4.6vw, 3.35rem);
+  font-size: clamp(2.38rem, 4.6vw, 3.62rem);
   letter-spacing: -0.055em;
   line-height: 1.07;
 }
@@ -146,7 +146,7 @@
   max-width: 28rem;
   margin: 0 0 0.2rem;
   color: #63718a;
-  font-size: 0.98rem;
+  font-size: 1.13rem;
   line-height: 1.75;
 }
 
@@ -182,7 +182,7 @@
 
 .card-kicker {
   color: #657087;
-  font-size: 0.68rem;
+  font-size: 0.82rem;
   font-weight: 750;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -191,13 +191,13 @@
 .category-icon {
   margin: 1.3rem 0 1.4rem;
   color: var(--navy);
-  font-size: 1.55rem;
+  font-size: 1.71rem;
   line-height: 1;
 }
 
 .category-card-title {
   color: var(--navy);
-  font-size: 1.28rem;
+  font-size: 1.41rem;
   font-weight: 750;
   letter-spacing: -0.025em;
 }
@@ -205,7 +205,7 @@
 .category-card-copy {
   margin-top: 0.6rem;
   color: #63718a;
-  font-size: 0.9rem;
+  font-size: 1.03rem;
   line-height: 1.65;
 }
 
@@ -216,7 +216,7 @@
   margin-top: auto;
   padding-top: 1.1rem;
   color: #087d83;
-  font-size: 0.82rem;
+  font-size: 0.94rem;
   font-weight: 750;
 }
 
@@ -226,7 +226,7 @@
   gap: 0.65rem;
   margin: 1.1rem 0 0;
   color: #657087;
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   line-height: 1.55;
 }
 
@@ -283,26 +283,26 @@
   align-self: start;
   padding-top: 0.1rem;
   color: #0e858a;
-  font-size: 0.78rem;
+  font-size: 0.94rem;
   font-weight: 800;
 }
 
 .steps-list h3 {
   margin: 0;
   color: var(--navy);
-  font-size: 1rem;
+  font-size: 1.1rem;
 }
 
 .steps-list p {
   margin: 0.5rem 0 0;
   color: #657087;
-  font-size: 0.83rem;
+  font-size: 0.95rem;
   line-height: 1.6;
 }
 
 .step-icon {
   color: #6d8b8b;
-  font-size: 1.2rem;
+  font-size: 1.32rem;
   text-align: right;
 }
 
@@ -334,11 +334,11 @@
 
   .home-hero h1 {
     max-width: 18ch;
-    font-size: clamp(1.9rem, 7.5vw, 2.35rem);
+    font-size: clamp(2.05rem, 7.5vw, 2.54rem);
   }
 
   .hero-copy {
-    font-size: 0.88rem;
+    font-size: 1.01rem;
   }
 
   .hero-note {
