@@ -22,7 +22,7 @@
   max-width: 16ch;
   margin: 0;
   color: var(--navy);
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-size: clamp(2.7rem, 6vw, 4.86rem);
   letter-spacing: -0.055em;
   line-height: 1.05;
 }
@@ -31,7 +31,7 @@
   max-width: 42rem;
   margin: 1.1rem 0 0;
   color: var(--muted);
-  font-size: 1rem;
+  font-size: 1.1rem;
   line-height: 1.7;
 }
 
@@ -49,7 +49,7 @@
   display: inline-flex;
   margin-bottom: 1.25rem;
   color: #087d83;
-  font-size: 0.88rem;
+  font-size: 1.01rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -84,7 +84,7 @@
 .opportunity-detail-content > h1 {
   margin: 1rem 0 0;
   color: var(--navy);
-  font-size: clamp(1.8rem, 4.5vw, 3rem);
+  font-size: clamp(1.94rem, 4.5vw, 3.24rem);
   letter-spacing: -0.04em;
   line-height: 1.12;
 }
@@ -92,7 +92,7 @@
 .opportunity-detail-description {
   margin: 1rem 0 0;
   color: var(--muted);
-  font-size: 1rem;
+  font-size: 1.1rem;
   line-height: 1.75;
 }
 
@@ -105,13 +105,13 @@
 .opportunity-detail-section h2 {
   margin: 0;
   color: var(--navy);
-  font-size: 1.3rem;
+  font-size: 1.43rem;
 }
 
 .opportunity-detail-section h3 {
   margin: 1.25rem 0 0;
   color: var(--navy);
-  font-size: 1rem;
+  font-size: 1.1rem;
 }
 
 .detail-list {
@@ -126,7 +126,7 @@
 .detail-not-listed,
 .detail-disclaimer {
   color: var(--muted);
-  font-size: 0.86rem;
+  font-size: 0.99rem;
   line-height: 1.65;
 }
 
@@ -165,13 +165,13 @@
 .profile-prompt h2 {
   margin: 0;
   color: var(--navy);
-  font-size: 1.05rem;
+  font-size: 1.16rem;
 }
 
 .profile-prompt p {
   margin: 0.4rem 0 0;
   color: var(--muted);
-  font-size: 0.87rem;
+  font-size: 1.0rem;
   line-height: 1.55;
 }
 
@@ -185,7 +185,7 @@
   border-radius: 0.4rem;
   background: var(--navy);
   color: #fff;
-  font-size: 0.83rem;
+  font-size: 0.95rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -198,7 +198,7 @@
 .eligibility-disclaimer {
   margin: 0 0 1rem;
   color: var(--muted);
-  font-size: 0.84rem;
+  font-size: 0.97rem;
   line-height: 1.6;
 }
 
@@ -240,7 +240,7 @@
   min-height: 17rem;
   place-items: center;
   color: #5f6b78;
-  font-size: 1.3rem;
+  font-size: 1.43rem;
   font-weight: 750;
 }
 
@@ -264,19 +264,19 @@
   border-radius: 999px;
   background: #eaf6f4;
   color: #167577;
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   font-weight: 750;
 }
 
 .opportunity-deadline {
   color: #737d8e;
-  font-size: 0.68rem;
+  font-size: 0.82rem;
 }
 
 .opportunity-card h2 {
   margin: 0.8rem 0 0;
   color: var(--navy);
-  font-size: 1.03rem;
+  font-size: 1.13rem;
   letter-spacing: -0.02em;
   line-height: 1.35;
 }
@@ -295,7 +295,7 @@
 .opportunity-provider {
   margin: 0.35rem 0 0;
   color: #0e858a;
-  font-size: 0.77rem;
+  font-size: 0.92rem;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -305,7 +305,7 @@
   overflow: hidden;
   margin: 0.65rem 0 0;
   color: #657087;
-  font-size: 0.78rem;
+  font-size: 0.94rem;
   line-height: 1.55;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -314,7 +314,7 @@
 .opportunity-benefit {
   margin: 0.65rem 0 0;
   color: #3a4660;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   font-weight: 650;
   line-height: 1.45;
 }
@@ -323,7 +323,7 @@
   margin: 0.75rem 0 0;
   padding: 0.5rem 0.6rem;
   border-radius: 0.4rem;
-  font-size: 0.73rem;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.45;
 }
@@ -347,7 +347,7 @@
   margin: 0.4rem 0 0;
   padding-left: 1.15rem;
   color: #657087;
-  font-size: 0.7rem;
+  font-size: 0.84rem;
   line-height: 1.5;
 }
 
@@ -358,7 +358,7 @@
   margin-top: auto;
   padding-top: 0.85rem;
   color: #087d83;
-  font-size: 0.78rem;
+  font-size: 0.94rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -413,11 +413,11 @@
   }
 
   .opportunity-card h2 {
-    font-size: 0.92rem;
+    font-size: 1.06rem;
   }
 
   .opportunity-description {
-    font-size: 0.73rem;
+    font-size: 0.88rem;
   }
 }
 

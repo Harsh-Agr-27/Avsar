@@ -29,7 +29,7 @@
 .auth-eyebrow {
   margin: 0 0 0.65rem;
   color: var(--teal);
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   font-weight: 750;
   letter-spacing: 0.14em;
   line-height: 1.5;
@@ -44,7 +44,7 @@
   max-width: 11ch;
   margin: 0;
   color: #fff;
-  font-size: clamp(2.5rem, 5vw, 4.1rem);
+  font-size: clamp(2.7rem, 5vw, 4.43rem);
   letter-spacing: -0.045em;
   line-height: 1.04;
 }
@@ -53,7 +53,7 @@
   max-width: 27rem;
   margin: 1.25rem 0 0;
   color: rgb(255 255 255 / 80%);
-  font-size: 1.05rem;
+  font-size: 1.16rem;
   line-height: 1.75;
 }
 
@@ -69,7 +69,7 @@
   justify-content: flex-end;
   gap: 0.35rem;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: 1.01rem;
 }
 
 .auth-switch a {
@@ -93,7 +93,7 @@
 .auth-form-wrap h2 {
   margin: 0;
   color: var(--navy);
-  font-size: clamp(1.8rem, 3vw, 2.25rem);
+  font-size: clamp(1.94rem, 3vw, 2.43rem);
   letter-spacing: -0.035em;
   line-height: 1.2;
 }
@@ -112,7 +112,7 @@
 .auth-form label {
   margin-top: 0.35rem;
   color: #303b5a;
-  font-size: 0.88rem;
+  font-size: 1.01rem;
   font-weight: 650;
 }
 
@@ -141,7 +141,7 @@
 .form-errors,
 .field-error {
   color: #a52c35;
-  font-size: 0.84rem;
+  font-size: 0.97rem;
   line-height: 1.5;
 }
 
@@ -195,7 +195,7 @@
   gap: 0.9rem;
   margin: 1.2rem 0;
   color: #8991a1;
-  font-size: 0.8rem;
+  font-size: 0.92rem;
 }
 
 .auth-divider::before,
@@ -220,7 +220,7 @@
 .auth-footer {
   margin: 1.5rem 0 0;
   color: #7a8497;
-  font-size: 0.82rem;
+  font-size: 0.94rem;
   line-height: 1.6;
   text-align: center;
 }
@@ -240,13 +240,13 @@
 
   .auth-intro h1 {
     max-width: 15ch;
-    font-size: clamp(2.2rem, 9vw, 3rem);
+    font-size: clamp(2.38rem, 9vw, 3.24rem);
   }
 
   .auth-intro-copy {
     max-width: 32rem;
     margin-top: 0.75rem;
-    font-size: 0.95rem;
+    font-size: 1.09rem;
   }
 
   .auth-panel {
