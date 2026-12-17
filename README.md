@@ -210,7 +210,7 @@ are needed.
 | Service (`avsar`, root `Avsar/`) and public routing | [`vercel.json`](vercel.json) |
 | Function config (`maxDuration`, service-relative) | [`vercel.json`](vercel.json) |
 | Public path | every request (`/(.*)`) → service `avsar` |
-| Python version (3.12) | [`Avsar/.python-version`](Avsar/.python-version) — Vercel reads the pin inside the service root, mirrored at the repository root for local tooling |
+| Python version (3.12) | [`.python-version`](.python-version) |
 | Dependencies installed by Vercel | [`Avsar/requirements.txt`](Avsar/requirements.txt) |
 | Entrypoint | `Avsar/Avsar/wsgi.py` (detected via `Avsar/manage.py`) |
 | Startup migrations + catalogue seed | `Avsar/Avsar/bootstrap.py`, `Avsar/pages/migrations/0003_*` |
@@ -268,24 +268,6 @@ never in middleware.
 - **CSRF verification failed** — the origin is missing from
   `CSRF_TRUSTED_ORIGINS`, or requests are reaching Django over plain HTTP.
   Vercel terminates TLS and the app trusts `X-Forwarded-Proto`.
-- **Build fails with `[DJANGO_SETTINGS_FAILED]`** — the traceback ends in
-  `ImproperlyConfigured`, which means an environment variable the settings
-  module reads at import time is wrong. The usual cause is a `DATABASE_URL`
-  that holds the Supabase **project URL** (`https://<project-ref>.supabase.co`,
-  the REST endpoint) instead of the Postgres connection string. The error names
-  the offending variable; replace it with the pooled `postgresql://…:6543/…`
-  URI from **Project Settings → Database → Connection string** and redeploy.
-  `POSTGRES_URL` and `POSTGRES_URL_NON_POOLING` are also read, so a stray value
-  in one variable no longer hides a valid one in another.
-- **`No usable Python version is pinned` in the build log** — the pin must be
-  at `Avsar/.python-version`, because Vercel looks inside the service root,
-  not the repository root.
-- **Preview deployments return `500` while production works** — environment
-  variables in Vercel are per target. `DJANGO_SECRET_KEY` (and `DATABASE_URL`)
-  added only to Production leave every Preview deployment without a key, and
-  `require_secret_key()` then rejects every request. Add both variables to
-  **Preview** as well (a separate preview secret key is fine; without
-  `DATABASE_URL` a preview falls back to ephemeral SQLite in `/tmp`).
 - **Database connection errors** — confirm `DATABASE_URL` is present in the
   environment you are viewing (Production vs Preview) and includes
   `?sslmode=require` when the provider requires TLS.
