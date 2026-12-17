@@ -140,6 +140,21 @@ WSGI_APPLICATION = 'Avsar.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 
+def _int_from_env(name, default):
+    """Read an integer from the environment, falling back instead of raising.
+
+    These settings are evaluated during the Vercel build, so a typo in an
+    unrelated variable should not fail the deployment.
+    """
+    value = os.environ.get(name, '').strip()
+    if not value:
+        return default
+    try:
+        return int(value)
+    except ValueError:
+        return default
+
+
 def _is_supabase_host(host):
     """True for Supabase's direct (*.supabase.co) and pooler hostnames."""
     host = (host or '').lower()
@@ -151,16 +166,70 @@ def _uses_transaction_pooler(host, port):
     return str(port) == '6543' or 'pooler.' in (host or '').lower()
 
 
-def _database_from_url(database_url):
-    """Translate a DATABASE_URL (postgres://...) into Django settings."""
+POSTGRES_SCHEMES = {'postgres', 'postgresql', 'pgsql'}
+
+# Whatever the host injects, in priority order. Vercel's Postgres/Neon
+# integration sets POSTGRES_URL (pooled) and POSTGRES_URL_NON_POOLING; Supabase
+# only sets what is pasted into the dashboard.
+DATABASE_URL_VARIABLES = (
+    'DATABASE_URL',
+    'POSTGRES_URL',
+    'POSTGRES_URL_NON_POOLING',
+)
+
+CONNECTION_STRING_HINT = (
+    'A Postgres connection string starts with "postgresql://", for example '
+    'postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.'
+    'supabase.com:6543/postgres (Supabase: Project Settings -> Database -> '
+    'Connection string -> URI, pooled). The https://<project-ref>.supabase.co '
+    'URL is the REST endpoint, and because the Vercel build imports this '
+    'module, a wrong value fails the deployment with DJANGO_SETTINGS_FAILED.'
+)
+
+
+def _unsupported_database_url_message(variable, database_url):
+    """Explain a URL Django cannot connect with, without leaking secrets."""
+    scheme = urlparse(database_url).scheme or '(no scheme)'
+    return (
+        f'{variable} is not a Postgres connection string: it uses the '
+        f'"{scheme}" scheme. {CONNECTION_STRING_HINT}'
+    )
+
+
+def _resolve_database_url():
+    """Return ``(variable, url)`` for the first usable connection string.
+
+    Integrations disagree about which variable to set, and pasting a Supabase
+    project URL into ``DATABASE_URL`` is an easy mistake. Candidates with a
+    scheme Django cannot use are skipped so a stray value cannot hide a good
+    one; the error is raised only when nothing usable is left.
+    """
+    rejected = []
+    for variable in DATABASE_URL_VARIABLES:
+        value = os.environ.get(variable, '').strip()
+        if not value:
+            continue
+        scheme = urlparse(value).scheme.lower()
+        if scheme in POSTGRES_SCHEMES or scheme.startswith('sqlite'):
+            return variable, value
+        rejected.append(_unsupported_database_url_message(variable, value))
+    if rejected:
+        raise ImproperlyConfigured(' '.join(rejected))
+    return '', ''
+
+
+def _database_from_url(database_url, variable='DATABASE_URL'):
+    """Translate a postgres:// or sqlite:// URL into Django settings."""
     parsed = urlparse(database_url)
     if parsed.scheme.startswith('sqlite'):
         return {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': unquote(parsed.path) if parsed.path not in ('', '/') else ':memory:',
         }
-    if parsed.scheme not in {'postgres', 'postgresql', 'pgsql'}:
-        raise ImproperlyConfigured(f'Unsupported DATABASE_URL scheme: {parsed.scheme}')
+    if parsed.scheme not in POSTGRES_SCHEMES:
+        raise ImproperlyConfigured(
+            _unsupported_database_url_message(variable, database_url)
+        )
 
     host = parsed.hostname or ''
     port = str(parsed.port or '')
@@ -181,7 +250,7 @@ def _database_from_url(database_url):
         'HOST': host,
         'PORT': port,
         # Serverless functions should not hold connections between invocations.
-        'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '0')),
+        'CONN_MAX_AGE': _int_from_env('DB_CONN_MAX_AGE', 0),
         'OPTIONS': options,
     }
     if _uses_transaction_pooler(host, port):
@@ -190,14 +259,13 @@ def _database_from_url(database_url):
     return database
 
 
-DATABASE_URL = (
-    os.environ.get('DATABASE_URL', '').strip()
-    or os.environ.get('POSTGRES_URL', '').strip()
-)
+# ``DATABASE_SOURCE`` names the variable the URL came from, so tooling can
+# report which setting is actually in use.
+DATABASE_SOURCE, DATABASE_URL = _resolve_database_url()
 
 if DATABASE_URL:
     # Vercel Postgres/Neon and most managed hosts hand you a single URL.
-    DATABASES = {'default': _database_from_url(DATABASE_URL)}
+    DATABASES = {'default': _database_from_url(DATABASE_URL, DATABASE_SOURCE)}
 elif os.environ.get('DB_HOST', '').strip():
     db_host = os.environ['DB_HOST'].strip()
     db_port = os.environ.get('DB_PORT', '5432')
@@ -214,7 +282,7 @@ elif os.environ.get('DB_HOST', '').strip():
         'PASSWORD': os.environ.get('DB_PASSWORD', ''),
         'HOST': db_host,
         'PORT': db_port,
-        'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '0')),
+        'CONN_MAX_AGE': _int_from_env('DB_CONN_MAX_AGE', 0),
         'OPTIONS': db_options,
     }
     if _uses_transaction_pooler(db_host, db_port):
@@ -282,6 +350,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+# Django 6.1 configures mail through MAILERS and treats EMAIL_BACKEND as the
+# older spelling; Django 5.2 (still allowed by requirements.txt) only knows
+# EMAIL_BACKEND. Setting both keeps the console backend on either version
+# instead of silently falling back to SMTP.
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
