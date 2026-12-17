@@ -359,6 +359,20 @@ class VercelServicesConfigTests(TestCase):
             normalise((self.repo_root / 'requirements.txt').read_text()),
         )
 
+    def test_python_version_is_pinned_inside_the_service_root(self):
+        """Vercel reads .python-version from the service root, not the repo.
+
+        The project's root directory is `Avsar`, so a pin only at the
+        repository root is ignored and the build logs "No usable Python version
+        is pinned" before falling back to whatever Vercel defaults to.
+        """
+        pin = (self.repo_root / 'Avsar' / '.python-version').read_text().strip()
+
+        self.assertRegex(pin, r'^3\.\d+$')
+        # The repository-root pin is what pyenv/uv use locally; they must agree
+        # so local runs and deployments install the same interpreter.
+        self.assertEqual(pin, (self.repo_root / '.python-version').read_text().strip())
+
     def test_settings_import_without_a_secret_key_so_the_build_can_run(self):
         """Vercel imports settings during the build, before secrets apply.
 
@@ -411,6 +425,11 @@ class DatabaseUrlSettingsTests(TestCase):
         # runner, and importing it again would otherwise re-read the env.
         return importlib.import_module('Avsar.settings')._database_from_url(url)
 
+    def _resolve_database_url(self, environment):
+        module = importlib.import_module('Avsar.settings')
+        with mock.patch.dict('os.environ', environment, clear=True):
+            return module._resolve_database_url()
+
     def test_supabase_direct_url_is_parsed_and_requires_tls(self):
         database = self._database_from_url(
             'postgresql://postgres:s3cret@db.abcdefghijkl.supabase.co:5432/postgres'
@@ -460,6 +479,40 @@ class DatabaseUrlSettingsTests(TestCase):
 
         with self.assertRaises(ImproperlyConfigured):
             self._database_from_url('mysql://root@localhost/avsar')
+    def test_rest_endpoint_url_is_rejected_with_a_connection_string_hint(self):
+        """An https://<ref>.supabase.co value is the REST URL, not Postgres.
+
+        Pasting it into DATABASE_URL failed the Vercel build with
+        DJANGO_SETTINGS_FAILED and a bare "Unsupported DATABASE_URL scheme:
+        https", which says nothing about how to fix it.
+        """
+        with self.assertRaisesMessage(ImproperlyConfigured, 'DATABASE_URL'):
+            self._database_from_url('https://qbnnnzeipvyjrmlcghof.supabase.co')
+
+        with self.assertRaises(ImproperlyConfigured) as raised:
+            self._resolve_database_url(
+                {'DATABASE_URL': 'https://qbnnnzeipvyjrmlcghof.supabase.co'}
+            )
+        message = str(raised.exception)
+        self.assertIn('"https" scheme', message)
+        self.assertIn('postgresql://', message)
+        self.assertIn('Connection string', message)
+
+    def test_a_stray_url_does_not_hide_a_valid_postgres_url(self):
+        variable, url = self._resolve_database_url({
+            'DATABASE_URL': 'https://qbnnnzeipvyjrmlcghof.supabase.co',
+            'POSTGRES_URL': 'postgresql://postgres:pw@db.abcdefghijkl.supabase.co:5432/postgres',
+        })
+
+        self.assertEqual(variable, 'POSTGRES_URL')
+        self.assertTrue(url.startswith('postgresql://'))
+
+        self.assertEqual(
+            self._resolve_database_url({'POSTGRES_URL_NON_POOLING': 'postgresql://u:p@h:5432/d'}),
+            ('POSTGRES_URL_NON_POOLING', 'postgresql://u:p@h:5432/d'),
+        )
+        self.assertEqual(self._resolve_database_url({}), ('', ''))
+
     def test_transaction_pooler_uses_a_transaction_scoped_migration_lock(self):
         from Avsar.bootstrap import _requires_transaction_scoped_lock
 
