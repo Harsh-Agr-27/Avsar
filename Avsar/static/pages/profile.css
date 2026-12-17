@@ -92,14 +92,14 @@
 .profile-section legend span {
   margin-right: 0.35rem;
   color: var(--gold);
-  font-size: 0.99rem;
+  font-size: 1.05rem;
   letter-spacing: 0.08em;
 }
 
 .profile-section-copy {
   margin: 0 0 1.2rem;
   color: var(--muted);
-  font-size: 1.06rem;
+  font-size: 1.12rem;
   line-height: 1.55;
 }
 
@@ -141,7 +141,7 @@
 
 .profile-field label {
   color: #303b5a;
-  font-size: 1.04rem;
+  font-size: 1.12rem;
   font-weight: 650;
 }
 
@@ -166,7 +166,7 @@
 
 .profile-field small {
   color: var(--muted);
-  font-size: 0.99rem;
+  font-size: 1.05rem;
   line-height: 1.45;
 }
 

@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Opportunity dashboard | Avsar Admin{% endblock %}
+{% block content_title %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+  <div class="admin-dashboard">
+    <header class="admin-dashboard-heading">
+      <p class="admin-eyebrow">AVSAR ADMINISTRATION</p>
+      <h1>Opportunity dashboard</h1>
+      <p>Choose a category to view, add, or edit opportunities.</p>
+    </header>
+
+    <section class="admin-category-grid" aria-label="Opportunity categories">
+      {% for category in opportunity_categories %}
+        <a class="admin-category-card" href="{{ category.url }}">
+          <span class="admin-category-number" aria-hidden="true">0{{ forloop.counter }}</span>
+          <span class="admin-category-copy">
+            <span class="admin-category-title">{{ category.label }}</span>
+            <span class="admin-category-count">{{ category.count }} opportunities</span>
+          </span>
+          <span class="admin-category-action">View opportunities <span aria-hidden="true">→</span></span>
+        </a>
+      {% endfor %}
+    </section>
+
+    <section class="admin-user-section" aria-labelledby="admin-user-title">
+      <header class="admin-user-heading">
+        <div>
+          <p class="admin-eyebrow">USER DATA</p>
+          <h2 id="admin-user-title">Users</h2>
+        </div>
+      </header>
+      <a class="admin-user-card" href="{{ user_admin_url }}">
+        <span class="admin-category-number" aria-hidden="true">U</span>
+        <span class="admin-category-copy">
+          <span class="admin-category-title">Registered users</span>
+          <span class="admin-category-count">{{ user_count }} registered user{{ user_count|pluralize }}</span>
+        </span>
+        <span class="admin-category-action">View user data <span aria-hidden="true">→</span></span>
+      </a>
+    </section>
+  </div>
+{% endblock %}

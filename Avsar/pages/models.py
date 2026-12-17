@@ -165,6 +165,7 @@ class Opportunity(models.Model):
         managed = False
         db_table = 'avsar_opportunity'
         ordering = ['title']
+        verbose_name_plural = 'opportunities'
 
     def __str__(self):
         return self.title

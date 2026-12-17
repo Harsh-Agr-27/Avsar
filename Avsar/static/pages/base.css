@@ -23,7 +23,8 @@ html {
 body {
   min-width: 320px;
   margin: 0;
-  font-size: 1.12rem;
+  background: var(--logo-background);
+  font-size: 1.2rem;
 }
 
 .visually-hidden {
@@ -92,7 +93,7 @@ body {
 
 .nav-dropdown summary span {
   margin-left: 0.2rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .nav-dropdown-menu {
@@ -113,7 +114,7 @@ body {
   padding: 0.65rem 0.75rem;
   border-radius: 0.35rem;
   color: #3d4964;
-  font-size: 1.04rem;
+  font-size: 1.1rem;
   text-decoration: none;
 }
 
@@ -125,7 +126,7 @@ body {
 
 .nav-link {
   color: #3d4964;
-  font-size: 1.08rem;
+  font-size: 1.14rem;
   font-weight: 600;
   text-decoration: none;
   transition: color 160ms ease;
@@ -169,7 +170,7 @@ body {
   color: #3d4964;
   cursor: pointer;
   font: inherit;
-  font-size: 1.08rem;
+  font-size: 1.14rem;
   font-weight: 600;
 }
 
@@ -181,9 +182,7 @@ body {
 .auth-page {
   min-height: 100vh;
   padding: clamp(1rem, 4vw, 3.5rem);
-  background:
-    radial-gradient(ellipse at 12% 8%, rgb(196 147 53 / 12%), transparent 32rem),
-    var(--cream);
+  background: var(--logo-background);
 }
 
 .auth-site-header {
@@ -219,7 +218,7 @@ body {
   flex: 0 1 32rem;
   margin: 0 0 0 auto;
   color: #657087;
-  font-size: 0.99rem;
+  font-size: 1.06rem;
   line-height: 1.5;
   text-align: right;
 }
@@ -241,11 +240,11 @@ body {
 
   .footer-tagline {
     flex-basis: 60%;
-    font-size: 0.9rem;
+    font-size: 1rem;
   }
 
   .site-nav .nav-link {
-    font-size: 0.97rem;
+    font-size: 1.05rem;
   }
 
   .nav-dropdown-menu {
@@ -256,11 +255,11 @@ body {
   .site-nav .nav-account {
     min-height: 2.4rem;
     padding: 0.45rem 0.7rem;
-    font-size: 0.97rem;
+    font-size: 1.05rem;
   }
 
   .site-nav .nav-logout button {
-    font-size: 0.97rem;
+    font-size: 1.05rem;
   }
 }
 
