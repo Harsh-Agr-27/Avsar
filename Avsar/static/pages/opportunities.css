@@ -15,7 +15,7 @@
 }
 
 .opportunity-page-intro {
-  padding: clamp(4rem, 8vw, 6rem) 0 2.5rem;
+  padding: clamp(2.5rem, 5vw, 4.5rem) 0 2rem;
 }
 
 .opportunity-page-intro h1 {
@@ -31,25 +31,25 @@
   max-width: 42rem;
   margin: 1.1rem 0 0;
   color: var(--muted);
-  font-size: 1.16rem;
+  font-size: 1.22rem;
   line-height: 1.7;
 }
 
 .opportunity-listing {
-  padding: 0 0 clamp(4rem, 8vw, 6rem);
+  padding: 0 0 clamp(3rem, 6vw, 4.5rem);
 }
 
 .opportunity-detail-page {
   width: min(100% - 3rem, 70rem);
   margin: 0 auto;
-  padding: 2rem 0 clamp(4rem, 8vw, 6rem);
+  padding: 1.5rem 0 clamp(3rem, 6vw, 4.5rem);
 }
 
 .opportunity-back-link {
   display: inline-flex;
   margin-bottom: 1.25rem;
   color: #087d83;
-  font-size: 1.06rem;
+  font-size: 1.12rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -92,13 +92,13 @@
 .opportunity-detail-description {
   margin: 1rem 0 0;
   color: var(--muted);
-  font-size: 1.16rem;
+  font-size: 1.22rem;
   line-height: 1.75;
 }
 
 .opportunity-detail-section {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
   border-top: 1px solid #ece7da;
 }
 
@@ -126,7 +126,7 @@
 .detail-not-listed,
 .detail-disclaimer {
   color: var(--muted);
-  font-size: 1.04rem;
+  font-size: 1.1rem;
   line-height: 1.65;
 }
 
@@ -171,7 +171,7 @@
 .profile-prompt p {
   margin: 0.4rem 0 0;
   color: var(--muted);
-  font-size: 1.05rem;
+  font-size: 1.12rem;
   line-height: 1.55;
 }
 
@@ -185,7 +185,7 @@
   border-radius: 0.4rem;
   background: var(--navy);
   color: #fff;
-  font-size: 1.0rem;
+  font-size: 1.08rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -198,7 +198,7 @@
 .eligibility-disclaimer {
   margin: 0 0 1rem;
   color: var(--muted);
-  font-size: 1.02rem;
+  font-size: 1.1rem;
   line-height: 1.6;
 }
 
@@ -221,7 +221,7 @@
 
 .opportunity-image-wrap {
   display: block;
-  min-height: 17rem;
+  min-height: 15.5rem;
   background: #e8e1cf;
   text-decoration: none;
 }
@@ -230,14 +230,14 @@
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 17rem;
+  min-height: 15.5rem;
   object-fit: cover;
 }
 
 .opportunity-image-placeholder {
   display: grid;
   height: 100%;
-  min-height: 17rem;
+  min-height: 15.5rem;
   place-items: center;
   color: #5f6b78;
   font-size: 1.5rem;
@@ -264,19 +264,19 @@
   border-radius: 999px;
   background: #eaf6f4;
   color: #167577;
-  font-size: 0.84rem;
+  font-size: 1rem;
   font-weight: 750;
 }
 
 .opportunity-deadline {
   color: #737d8e;
-  font-size: 0.86rem;
+  font-size: 1rem;
 }
 
 .opportunity-card h2 {
   margin: 0.8rem 0 0;
   color: var(--navy);
-  font-size: 1.19rem;
+  font-size: 1.25rem;
   letter-spacing: -0.02em;
   line-height: 1.35;
 }
@@ -295,7 +295,7 @@
 .opportunity-provider {
   margin: 0.35rem 0 0;
   color: #0e858a;
-  font-size: 0.97rem;
+  font-size: 1.05rem;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -305,7 +305,7 @@
   overflow: hidden;
   margin: 0.65rem 0 0;
   color: #657087;
-  font-size: 0.99rem;
+  font-size: 1.08rem;
   line-height: 1.55;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -314,7 +314,7 @@
 .opportunity-benefit {
   margin: 0.65rem 0 0;
   color: #3a4660;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   font-weight: 650;
   line-height: 1.45;
 }
@@ -323,7 +323,7 @@
   margin: 0.75rem 0 0;
   padding: 0.5rem 0.6rem;
   border-radius: 0.4rem;
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.45;
 }
@@ -347,7 +347,7 @@
   margin: 0.4rem 0 0;
   padding-left: 1.15rem;
   color: #657087;
-  font-size: 0.88rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 
@@ -358,7 +358,7 @@
   margin-top: auto;
   padding-top: 0.85rem;
   color: #087d83;
-  font-size: 0.99rem;
+  font-size: 1.08rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -390,7 +390,7 @@
   }
 
   .opportunity-page-intro {
-    padding: 3.5rem 0 2rem;
+    padding: 2.5rem 0 1.5rem;
   }
 
   .profile-prompt {
@@ -405,7 +405,7 @@
   .opportunity-image-wrap,
   .opportunity-image,
   .opportunity-image-placeholder {
-    min-height: 15rem;
+    min-height: 13.5rem;
   }
 
   .opportunity-card-content {
@@ -413,11 +413,11 @@
   }
 
   .opportunity-card h2 {
-    font-size: 1.11rem;
+    font-size: 1.2rem;
   }
 
   .opportunity-description {
-    font-size: 0.92rem;
+    font-size: 1.05rem;
   }
 }
 

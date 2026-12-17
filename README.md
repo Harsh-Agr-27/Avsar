@@ -81,7 +81,10 @@ vercel env pull .env.local --environment=production
 python Avsar/manage.py createsuperuser
 ```
 
-The Django admin is available at `/admin/`.
+The Django admin is available at `/admin/`. After signing in, its dashboard
+shows counts for government schemes, scholarships, internships, and registered
+users. Open an opportunity category to review its table, add an opportunity,
+or edit an existing one; the user table is available from the user-data card.
 
 ## Supabase
 

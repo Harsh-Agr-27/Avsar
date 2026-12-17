@@ -29,7 +29,7 @@
 .auth-eyebrow {
   margin: 0 0 0.65rem;
   color: var(--teal);
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   font-weight: 750;
   letter-spacing: 0.14em;
   line-height: 1.5;
@@ -69,7 +69,7 @@
   justify-content: flex-end;
   gap: 0.35rem;
   color: var(--muted);
-  font-size: 1.06rem;
+  font-size: 1.12rem;
 }
 
 .auth-switch a {
@@ -112,7 +112,7 @@
 .auth-form label {
   margin-top: 0.35rem;
   color: #303b5a;
-  font-size: 1.06rem;
+  font-size: 1.12rem;
   font-weight: 650;
 }
 
@@ -141,7 +141,7 @@
 .form-errors,
 .field-error {
   color: #a52c35;
-  font-size: 1.02rem;
+  font-size: 1.08rem;
   line-height: 1.5;
 }
 
@@ -195,7 +195,7 @@
   gap: 0.9rem;
   margin: 1.2rem 0;
   color: #8991a1;
-  font-size: 0.97rem;
+  font-size: 1.05rem;
 }
 
 .auth-divider::before,
@@ -220,7 +220,7 @@
 .auth-footer {
   margin: 1.5rem 0 0;
   color: #7a8497;
-  font-size: 0.99rem;
+  font-size: 1.06rem;
   line-height: 1.6;
   text-align: center;
 }

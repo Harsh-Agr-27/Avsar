@@ -11,7 +11,7 @@
 .home-eyebrow {
   margin: 0 0 1rem;
   color: #0e858a;
-  font-size: 0.96rem;
+  font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: 0.16em;
   line-height: 1.5;
@@ -24,9 +24,9 @@
   justify-content: space-between;
   gap: 3rem;
   width: 100%;
-  min-height: 15rem;
+  min-height: 14rem;
   margin: 0;
-  padding: clamp(1.5rem, 3vw, 2.5rem) max(1.5rem, calc((100% - 70rem) / 2));
+  padding: clamp(1.25rem, 2.5vw, 2rem) max(1.5rem, calc((100% - 70rem) / 2));
   background: var(--logo-background);
   color: var(--navy);
 }
@@ -53,7 +53,7 @@
   max-width: 36rem;
   margin: 0.65rem 0 0;
   color: #63718a;
-  font-size: 1.08rem;
+  font-size: 1.15rem;
   line-height: 1.55;
 }
 
@@ -121,7 +121,7 @@
 .category-section {
   width: min(100% - 3rem, 70rem);
   margin: 0 auto;
-  padding: clamp(4.5rem, 8vw, 7rem) 0;
+  padding: clamp(3rem, 5vw, 4.5rem) 0;
 }
 
 .section-heading {
@@ -129,7 +129,7 @@
   grid-template-columns: minmax(0, 1.3fr) minmax(16rem, 0.7fr);
   align-items: end;
   gap: 2rem;
-  margin-bottom: 2.2rem;
+  margin-bottom: 1.6rem;
 }
 
 .section-heading h2,
@@ -159,8 +159,8 @@
 .category-card {
   display: flex;
   flex-direction: column;
-  min-height: 18.5rem;
-  padding: 1.6rem;
+  min-height: 17rem;
+  padding: 1.4rem;
   border: 1px solid #e8dfcd;
   border-radius: 0.65rem;
   background: #fff;
@@ -182,7 +182,7 @@
 
 .card-kicker {
   color: #657087;
-  font-size: 0.86rem;
+  font-size: 1rem;
   font-weight: 750;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -205,7 +205,7 @@
 .category-card-copy {
   margin-top: 0.6rem;
   color: #63718a;
-  font-size: 1.08rem;
+  font-size: 1.15rem;
   line-height: 1.65;
 }
 
@@ -216,7 +216,7 @@
   margin-top: auto;
   padding-top: 1.1rem;
   color: #087d83;
-  font-size: 0.99rem;
+  font-size: 1.07rem;
   font-weight: 750;
 }
 
@@ -226,7 +226,7 @@
   gap: 0.65rem;
   margin: 1.1rem 0 0;
   color: #657087;
-  font-size: 0.97rem;
+  font-size: 1.05rem;
   line-height: 1.55;
 }
 
@@ -237,8 +237,8 @@
 .steps-section {
   display: grid;
   grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(3rem, 8vw, 8rem);
-  padding: clamp(4.5rem, 9vw, 7.5rem) max(1.5rem, calc((100% - 70rem) / 2));
+  gap: clamp(2rem, 6vw, 5rem);
+  padding: clamp(3rem, 6vw, 5rem) max(1.5rem, calc((100% - 70rem) / 2));
   background: var(--logo-background);
   scroll-margin-top: 1rem;
 }
@@ -274,8 +274,8 @@
   grid-template-columns: 2.5rem minmax(0, 1fr) 1.5rem;
   align-items: center;
   gap: 1rem;
-  min-height: 7rem;
-  padding: 1.2rem 0;
+  min-height: 6.25rem;
+  padding: 1rem 0;
   border-bottom: 1px solid #dfe0d8;
 }
 
@@ -283,26 +283,26 @@
   align-self: start;
   padding-top: 0.1rem;
   color: #0e858a;
-  font-size: 0.99rem;
+  font-size: 1.15rem;
   font-weight: 800;
 }
 
 .steps-list h3 {
   margin: 0;
   color: var(--navy);
-  font-size: 1.16rem;
+  font-size: 1.3rem;
 }
 
 .steps-list p {
   margin: 0.5rem 0 0;
   color: #657087;
-  font-size: 1.0rem;
+  font-size: 1.18rem;
   line-height: 1.6;
 }
 
 .step-icon {
   color: #6d8b8b;
-  font-size: 1.39rem;
+  font-size: 1.5rem;
   text-align: right;
 }
 
@@ -338,7 +338,7 @@
   }
 
   .hero-copy {
-    font-size: 1.06rem;
+    font-size: 1.15rem;
   }
 
   .hero-note {
@@ -347,7 +347,7 @@
 
   .category-section {
     width: 100%;
-    padding: 3.5rem 1.1rem;
+    padding: 2.5rem 1.1rem;
   }
 
   .section-heading {
@@ -360,13 +360,13 @@
   }
 
   .category-card {
-    min-height: 16.5rem;
+    min-height: 15.5rem;
   }
 
   .steps-section {
     grid-template-columns: 1fr;
-    gap: 2.5rem;
-    padding: 3.5rem 1.25rem;
+    gap: 2rem;
+    padding: 2.5rem 1.25rem;
   }
 
   .steps-list li {

@@ -467,3 +467,139 @@ class DatabaseUrlSettingsTests(TestCase):
             _requires_transaction_scoped_lock({'DISABLE_SERVER_SIDE_CURSORS': True})
         )
         self.assertFalse(_requires_transaction_scoped_lock({}))
+
+
+class AdminOpportunityManagementTests(TestCase):
+    def setUp(self):
+        Opportunity.objects.all().delete()
+        self.admin_user = get_user_model().objects.create_superuser(
+            username='admin-tests',
+            email='admin-tests@example.com',
+            password='A-Strong-Admin-Test-Password-481!',
+        )
+
+    def create_opportunity(self, opportunity_id, opportunity_type, title):
+        return Opportunity.objects.create(
+            id=opportunity_id,
+            opportunity_type=opportunity_type,
+            title=title,
+            provider='Avsar Test Provider',
+            benefit='Financial support',
+            deadline='31 Dec 2026',
+            description='Support for eligible students.',
+            official_link='https://example.com/opportunity',
+        )
+
+    def opportunity_form_data(self, title, opportunity_type='scheme'):
+        return {
+            'title': title,
+            'opportunity_type': opportunity_type,
+            'provider': 'Avsar Test Provider',
+            'benefit': 'Financial support',
+            'deadline': '31 Dec 2026',
+            'verified': '',
+            'mode': '',
+            'description': 'Support for eligible students.',
+            'image': '',
+            'official_link': 'https://example.com/opportunity',
+            'min_education': '',
+            'min_marks': '',
+            'max_income': '',
+            'category': '',
+            'gender': '',
+            'state': '',
+            'min_age': '',
+            'max_age': '',
+            'skills': '[]',
+            'eligibility': '',
+            'documents': '',
+        }
+
+    def test_builtin_admin_login_is_branded_and_redirects_to_dashboard(self):
+        login_page = self.client.get(reverse('admin:login'))
+        self.assertEqual(login_page.status_code, 200)
+        self.assertContains(login_page, 'Avsar')
+        self.assertContains(login_page, 'pages/admin.css')
+        self.assertContains(login_page, 'id="login-form"')
+
+        response = self.client.post(reverse('admin:login'), {
+            'username': self.admin_user.username,
+            'password': 'A-Strong-Admin-Test-Password-481!',
+            'next': reverse('admin:index'),
+        })
+        self.assertRedirects(response, reverse('admin:index'))
+
+    def test_dashboard_has_three_opportunity_categories_and_no_add_button(self):
+        self.create_opportunity('scheme-admin', 'scheme', 'Admin Scheme')
+        self.create_opportunity('intern-admin', 'internship', 'Admin Internship')
+        self.client.force_login(self.admin_user)
+
+        response = self.client.get(reverse('admin:index'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content.count(b'class="admin-category-card"'), 3)
+        self.assertContains(response, 'Government schemes')
+        self.assertContains(response, 'Scholarships')
+        self.assertContains(response, 'Internships')
+        self.assertContains(response, 'USER DATA')
+        self.assertContains(response, reverse('admin:auth_user_changelist'))
+        self.assertNotContains(response, 'Add opportunity')
+
+    def test_category_table_filters_and_supports_add_and_edit(self):
+        scheme = self.create_opportunity('scheme-admin', 'scheme', 'Admin Scheme')
+        scheme.documents = '["Income certificate", "Academic transcript"]'
+        scheme.save()
+        internship = self.create_opportunity(
+            'intern-admin',
+            'internship',
+            'Admin Internship',
+        )
+        self.client.force_login(self.admin_user)
+        changelist_url = reverse('admin:pages_opportunity_changelist')
+        scheme_list = self.client.get(f'{changelist_url}?opportunity_type__exact=scheme')
+
+        self.assertEqual(scheme_list.status_code, 200)
+        self.assertContains(scheme_list, 'Government schemes')
+        self.assertContains(scheme_list, scheme.title)
+        self.assertNotContains(scheme_list, internship.title)
+        self.assertContains(scheme_list, 'Add opportunity')
+        self.assertContains(scheme_list, 'Documents required')
+        self.assertContains(scheme_list, 'Income certificate, Academic transcript')
+        self.assertContains(scheme_list, 'admin-edit-link')
+        self.assertNotContains(scheme_list, 'By opportunity type')
+        self.assertNotContains(scheme_list, 'type="checkbox"')
+
+        add_url = reverse('admin:pages_opportunity_add')
+        add_page = self.client.get(
+            f'{add_url}?_changelist_filters=opportunity_type__exact%3Dscheme',
+        )
+        self.assertEqual(
+            add_page.context['adminform'].form.initial['opportunity_type'],
+            'scheme',
+        )
+        add_response = self.client.post(
+            f'{add_url}?_changelist_filters=opportunity_type__exact%3Dscheme',
+            self.opportunity_form_data('New Admin Opportunity'),
+        )
+        self.assertEqual(add_response.status_code, 302)
+        created = Opportunity.objects.get(title='New Admin Opportunity')
+        self.assertEqual(len(created.pk), 32)
+
+        change_url = reverse('admin:pages_opportunity_change', args=[scheme.pk])
+        edit_response = self.client.post(
+            change_url,
+            self.opportunity_form_data('Updated Admin Scheme'),
+        )
+        self.assertEqual(edit_response.status_code, 302)
+        scheme.refresh_from_db()
+        self.assertEqual(scheme.title, 'Updated Admin Scheme')
+
+    def test_user_data_card_opens_unfiltered_user_table(self):
+        self.client.force_login(self.admin_user)
+
+        response = self.client.get(reverse('admin:auth_user_changelist'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.admin_user.username)
+        self.assertNotContains(response, 'type="checkbox"')
+        self.assertNotContains(response, 'By status')

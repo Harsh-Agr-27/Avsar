@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Avsar Admin{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'pages/base.css' %}">
+{% endblock %}
+
+{% block responsive %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'pages/admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}" class="admin-brand">
+      <img src="{% static 'pages/avsar-logo.png' %}" alt="">
+      <span>Avsar <span class="admin-brand-suffix">Admin</span></span>
+    </a>
+  </div>
+{% endblock %}
+
+{% block usertools %}
+  {% if user.is_authenticated %}
+    <nav id="user-tools" class="admin-site-nav" aria-label="Admin account">
+      <span class="admin-account-label">Signed in as <strong>{{ user.get_username }}</strong></span>
+      <a class="admin-nav-link" href="{% url 'pages:home' %}">View site</a>
+      <a class="admin-nav-link" href="{% url 'admin:password_change' %}">Change password</a>
+      <form class="admin-nav-logout" method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Log out</button>
+      </form>
+    </nav>
+  {% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
