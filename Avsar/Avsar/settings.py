@@ -282,11 +282,9 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Use Django's established setting here. Django 6.1 rejects MAILERS when a
+# deployment/build environment also supplies the legacy EMAIL_BACKEND setting.
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 
 # Reverse-proxy and HTTPS settings

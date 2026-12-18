@@ -359,6 +359,15 @@ class VercelServicesConfigTests(TestCase):
             normalise((self.repo_root / 'requirements.txt').read_text()),
         )
 
+    def test_email_configuration_avoids_mailers_legacy_setting_conflict(self):
+        project_settings = importlib.import_module('Avsar.settings')
+
+        self.assertEqual(
+            project_settings.EMAIL_BACKEND,
+            'django.core.mail.backends.console.EmailBackend',
+        )
+        self.assertFalse(hasattr(project_settings, 'MAILERS'))
+
     def test_settings_import_without_a_secret_key_so_the_build_can_run(self):
         """Vercel imports settings during the build, before secrets apply.
 
